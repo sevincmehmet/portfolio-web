@@ -32,6 +32,25 @@ export interface ExperienceEntry {
 export const experienceData: Partial<Record<ProfileId, ExperienceEntry[]>> = {
   mas: [
     {
+      company: "Jollin",
+      role: "Product Developer",
+      // web-app ilk commit Ocak 2026
+      period: "Ocak 2026 – Halen",
+      type: "Ekip projesi · devam ediyor",
+      link: "https://jollin.com.tr/",
+      summary:
+        "Etkinlik, deneyim ve kulüpleri bir araya getiren keşif ve biletleme platformunda web frontend'inin ve organizatör panelinin büyük kısmını geliştiriyorum; ekranları tasarlıyor, ürün kararlarında yer alıyor ve geliştirmeyi Claude Code ile hızlandırıyorum.",
+      tech: ["Next.js", "React", "TypeScript", "Tailwind", "Vite", "Figma", "Claude Code"],
+      items: [
+        {
+          title: "Web uygulaması ve organizatör paneli",
+          desc: "Etkinlik keşfi, dinamik biletleme ve sepet akışları; organizatör paneli (React + Vite); Figma ve Jitter ile tasarlanan ana sayfa animasyonları. Site canlıda.",
+          slug: "jollin",
+          liveUrl: "https://jollin.com.tr/",
+        },
+      ],
+    },
+    {
       company: "Artersoft",
       role: "Frontend Developer & UI/UX Designer",
       period: "Şubat 2026 – Temmuz 2026",

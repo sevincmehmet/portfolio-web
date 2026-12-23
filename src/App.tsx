@@ -55,7 +55,7 @@ const DynamicTitle = () => {
 
     // Normal durum başlıkları
     let originalTitle = "Twin_Core | Dijital Mimari";
-    if (isMas) originalTitle = "Mehmet Ali Sevinç | Software Developer";
+    if (isMas) originalTitle = "Mehmet Ali Sevinç | Product Developer";
     if (isDas) originalTitle = "Dursun Ali Sevinç | Software Developer";
 
     // Proje detay sayfası: "<Proje> | MAS."
@@ -78,7 +78,7 @@ const DynamicTitle = () => {
     if (meta) {
       if (!meta.dataset.default) meta.dataset.default = meta.content;
       meta.content = isMas
-        ? "Mehmet Ali Sevinç, Software Developer: UI/UX, kurumsal paneller ve AI agent'lar. React, Next.js ve TypeScript ile kurumsal paneller geliştiriyor, Claude Code ile uçtan uca ürün çıkarıyor. Jollin, Mini-ERP ve Org Tree Asistanı projeleri."
+        ? "Mehmet Ali Sevinç, Product Developer: tasarım, frontend ve AI destekli geliştirme. 3,5+ yıldır React, Next.js ve TypeScript ile ürün geliştiriyor; şu an Jollin etkinlik platformunda. Jollin, Mini-ERP ve Org Tree Asistanı projeleri."
         : meta.dataset.default;
     }
 

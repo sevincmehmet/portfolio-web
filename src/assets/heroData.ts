@@ -12,7 +12,7 @@ export const heroContent = {
       title1: "Ürün düşünen,",
       title2: "AI'ı işe oturtan geliştirici.",
       description:
-        "4,5+ yıldır React, Next.js ve TypeScript ile kurumsal paneller geliştiriyorum: organizasyon ağacı, yetkiye göre değişen ekranlar, gerçek zamanlı sistemler. Claude Code ile işleri uçtan uca bitiriyorum; AI'ı ürüne küçük, yetkisi sınırlı ve insan onaylı ajanlarla bağlıyorum.",
+        "3,5+ yıldır React, Next.js ve TypeScript ile ürün geliştiriyorum; tasarımdan canlıya kadar. Şu an Jollin etkinlik platformunda web ve organizatör panelini geliştiriyorum. Öncesinde kurumsal paneller: organizasyon ağacı, yetkiye göre değişen ekranlar, gerçek zamanlı sistemler. Claude Code ile hızlı ve testli çalışıyorum.",
       skills: [
         "React · Next.js · TypeScript",
         "Kurumsal paneller & yetkilendirme",
@@ -24,14 +24,14 @@ export const heroContent = {
       image: profilePicVizion,
     },
     bento: {
-      badge: "Software Developer",
+      badge: "Product Developer",
       title1: "Kurumsal paneller.",
       title2: "Uçtan uca ürünler.",
       description:
-        "Personel, organizasyon ve yetki verisiyle çalışan veri yoğun arayüzler geliştiriyorum. Mini-ERP gibi ürünleri Claude Code ile uçtan uca çıkarıyorum: ben planlıyor ve doğruluyorum, kodu Claude Code yazıyor.",
+        "Tasarımdan canlıya ürün geliştiriyorum: bugün Jollin'de web ve organizatör paneli, öncesinde personel, organizasyon ve yetki verisiyle çalışan kurumsal paneller. Mini-ERP gibi yan ürünleri Claude Code ile çıkarıyorum: ben planlıyor ve doğruluyorum, kodu Claude Code yazıyor.",
       ctaText: "Projeleri Gör",
       avatarInitials: "Mehmet Ali Sevinç",
-      avatarRole: "SOFTWARE DEVELOPER",
+      avatarRole: "PRODUCT DEVELOPER",
       skills: [
         "React & Next.js · TypeScript",
         "Tailwind, Radix UI & MUI",
@@ -45,7 +45,7 @@ export const heroContent = {
       titleMain: "Saf.",
       titleSub: "Odak.",
       descRegular:
-        "Mehmet Ali Sevinç. Software Developer: kurumsal paneller, UI/UX ve AI agent'lar;",
+        "Mehmet Ali Sevinç. Product Developer: tasarım, frontend ve AI destekli geliştirme;",
       descHighlight: " işi küçük parçalara böler, uçtan uca bitirir.",
       ctaText: "Projeler",
       bgText: "CLEAN CODE",

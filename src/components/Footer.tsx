@@ -32,7 +32,7 @@ export const Footer = () => {
     mas: {
       shortName: "MAS.",
       fullName: "Mehmet Ali Sevinç",
-      role: "Software Developer · UI/UX · Kurumsal paneller · AI agent'lar",
+      role: "Product Developer · Tasarım · Frontend · AI destekli geliştirme",
       brand: "MAS. 2026",
     },
     das: {
@@ -103,7 +103,7 @@ export const Footer = () => {
                 </div>
                 <div className="h-[1px] w-24 md:w-32 bg-gradient-to-r from-transparent via-amber-500/50 to-transparent md:to-amber-500/50 md:from-transparent"></div>
                 <p className="text-[0.6rem] md:text-[0.65rem] font-black tracking-[0.4em] text-gray-500 uppercase">
-                  Sivas, TR — {currentYear}
+                  Türkiye — {currentYear}
                 </p>
               </div>
             </div>

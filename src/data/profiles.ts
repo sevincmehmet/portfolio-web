@@ -25,17 +25,17 @@ export const profiles: Record<ProfileId, ProfileInfo> = {
   mas: {
     shortName: "MAS.",
     fullName: "Mehmet Ali Sevinç",
-    role: "Software Developer",
-    tagline: "UI/UX · Kurumsal paneller · AI agent'lar",
+    role: "Product Developer",
+    tagline: "Tasarım · Frontend · AI destekli geliştirme",
     email: "sevincmehmetali716@gmail.com",
     linkedin: "https://linkedin.com/in/mehmet-ali-sevinç-2a8521254",
     github: "https://github.com/sevincmehmet",
     cvUrl: "/cv/Mehmet_Ali_Sevinc_CV.pdf",
     location: "Türkiye · uzaktan veya ofis, taşınmaya açık",
     now: {
-      text: "AI Product Engineer yönüne geçiyorum: 12 haftalık planla Python, LLM API, tool use ve eval çalışıyorum.",
+      text: "Jollin'de web ve organizatör panelini geliştiriyorum; yanında ai-lab'de Python, LLM API ve tool use çalışıyorum.",
       url: "https://github.com/sevincmehmet/ai-lab",
-      label: "ai-lab · Hafta 1, 2. gün tamam",
+      label: "ai-lab · Hafta 1 tamam",
     },
   },
   das: {
