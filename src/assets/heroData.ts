@@ -58,7 +58,7 @@ export const heroContent = {
       title1: "Web ve mobil,",
       title2: "özenli arayüzler.",
       description:
-        "4,5+ yıldır React, Next.js ve React Native ile web ve mobil projeler geliştiriyorum. Artersoft'ta Next.js ile çalışıyor, Swift ile temel düzeyde iOS tarafını öğreniyorum. Node.js ile temel düzeyde backend tarafında da çalıştım; şu an .NET öğreniyorum.",
+        "4,5+ yıldır React, Next.js ve React Native ile web ve mobil projeler geliştiriyorum. Artersoft'ta Next.js ile çalıştım, Swift ile temel düzeyde iOS tarafını öğreniyorum. Node.js ile temel düzeyde backend tarafında da çalıştım; şu an .NET öğreniyorum.",
       skills: [
         "React · Next.js · TypeScript",
         "React Native (CLI) ile mobil",
@@ -74,7 +74,7 @@ export const heroContent = {
       title1: "Web ve mobil.",
       title2: "Özenli arayüzler.",
       description:
-        "Detaysoft'ta 5 yıl boyunca React ve React Native ile canlı projeler geliştirdim; bugün Artersoft'ta Next.js ve TypeScript ile çalışıyorum, Swift'i temel düzeyde öğreniyorum.",
+        "Detaysoft'ta 5 yıl boyunca React ve React Native ile canlı projeler geliştirdim; ardından Artersoft'ta Next.js ve TypeScript ile çalıştım; Swift'i temel düzeyde öğreniyorum.",
       ctaText: "Deneyimleri İncele",
       avatarInitials: "DAS.",
       avatarRole: "SOFTWARE DEVELOPER",

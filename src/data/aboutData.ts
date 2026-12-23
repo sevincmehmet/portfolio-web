@@ -103,7 +103,7 @@ export const aboutData: Record<"mas" | "das", AboutContent> = {
       title1: "Sürekli Gelişim.",
       title2: "Web ve Mobil.",
       description:
-        "Sektöre yapay zekanın kod yazmadığı dönemde, Detaysoft'ta React ve React Native ile web ve mobil projeler geliştirerek adım attım. JavaScript'i daha iyi kavramak için Node.js ile temel düzeyde backend tarafında da çalıştım. Bugün Artersoft'ta Next.js, TypeScript ve Zustand/Redux ile arayüzler geliştiriyor, Swift ile temel düzeyde iOS tarafını öğreniyorum; .NET'e de giriş yaptım. Bilgisayar Mühendisliği'ni çalışırken bitirdim; Toplum Gönüllüleri'nde sahada çalıştım.",
+        "Sektöre yapay zekanın kod yazmadığı dönemde, Detaysoft'ta React ve React Native ile web ve mobil projeler geliştirerek adım attım. JavaScript'i daha iyi kavramak için Node.js ile temel düzeyde backend tarafında da çalıştım. Artersoft'ta Next.js, TypeScript ve Zustand/Redux ile arayüzler geliştirdim; Swift ile temel düzeyde iOS tarafını öğreniyorum, .NET'e de giriş yaptım. Bilgisayar Mühendisliği'ni çalışırken bitirdim; Toplum Gönüllüleri'nde sahada çalıştım.",
       stats: [
         { value: "4,5+ yıl", label: "Profesyonel deneyim" },
         { value: "2026", label: "Bilgisayar Müh. mezunu" },

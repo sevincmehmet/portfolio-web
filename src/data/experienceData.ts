@@ -136,11 +136,11 @@ export const experienceData: Partial<Record<ProfileId, ExperienceEntry[]>> = {
     {
       company: "Artersoft",
       role: "Software Developer",
-      period: "Ocak 2026 – Halen",
+      period: "Ocak 2026 – Temmuz 2026",
       type: "Tam zamanlı",
       link: "https://www.linkedin.com/company/artersoft/",
       summary:
-        "Next.js, TypeScript ve Zustand/Redux ile ölçeklenebilir, performans odaklı arayüzler geliştiriyorum; tasarımları birebir (pixel-perfect) hayata geçiriyorum.",
+        "Next.js, TypeScript ve Zustand/Redux ile ölçeklenebilir, performans odaklı arayüzler geliştirdim; tasarımları birebir (pixel-perfect) hayata geçirdim.",
       tech: [
         "Next.js",
         "TypeScript",
