@@ -39,12 +39,12 @@ export const experienceData: Partial<Record<ProfileId, ExperienceEntry[]>> = {
       type: "Ekip projesi · devam ediyor",
       link: "https://jollin.com.tr/",
       summary:
-        "Etkinlik, deneyim ve kulüpleri bir araya getiren keşif ve biletleme platformunda web frontend'inin ve organizatör panelinin büyük kısmını geliştiriyorum; ekranları tasarlıyor, ürün kararlarında yer alıyor ve geliştirmeyi Claude Code ile hızlandırıyorum.",
+        "Etkinlik, deneyim ve kulüpleri bir araya getiren keşif ve biletleme platformunda iki tarafın da frontend'inde çalışıyorum: kullanıcıların gezdiği web uygulaması ve organizatörlerin kullandığı Jollin Studio paneli. Ekranları tasarlıyor, ürün kararlarında yer alıyor ve geliştirmeyi Claude Code ile hızlandırıyorum.",
       tech: ["Next.js", "React", "TypeScript", "Tailwind", "Vite", "Figma", "Claude Code"],
       items: [
         {
-          title: "Web uygulaması ve organizatör paneli",
-          desc: "Etkinlik keşfi, dinamik biletleme ve sepet akışları; organizatör paneli (React + Vite); Figma ve Jitter ile tasarlanan ana sayfa animasyonları. Site canlıda.",
+          title: "Web uygulaması ve Jollin Studio (frontend)",
+          desc: "Web'de etkinlik keşfi, dinamik biletleme ve sepet akışları; Studio'da organizatör paneli ekranları (React + Vite); Figma ve Jitter ile tasarlanan ana sayfa animasyonları. Site canlıda.",
           slug: "jollin",
           liveUrl: "https://jollin.com.tr/",
         },

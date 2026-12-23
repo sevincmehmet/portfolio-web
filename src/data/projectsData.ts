@@ -85,7 +85,7 @@ export const projectsData: Record<ProfileId, Project[]> = {
       features: [
         "Etkinlik, deneyim ve kulüp keşfi; şehre göre listeleme",
         "Dinamik biletleme akışı ve sepet yönetimi",
-        "Organizatör paneli (React + Vite)",
+        "Jollin Studio: organizatör panelinin frontend'i (React + Vite)",
         "Yapay zeka entegrasyonlarının arayüz tarafı",
         "Figma ve Jitter ile tasarlanan ana sayfa animasyonları",
       ],
