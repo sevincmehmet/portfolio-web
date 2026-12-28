@@ -33,10 +33,18 @@ const ProjectDetail = lazy(() =>
   })),
 );
 
+// Asistan ilk ekranla bant genişliği için yarışmasın: sayfa yüklenince iner
+const pageLoaded = () =>
+  new Promise<void>((resolve) => {
+    if (document.readyState === "complete") resolve();
+    else window.addEventListener("load", () => resolve(), { once: true });
+  });
+
 // Asistan yalnız MAS sayfalarında: diğer sayfalar kodunu indirmez.
 // Parça inemezse (ör. yeni yayından sonra eski sekme) site asistansız sürer
 const AgentDock = lazy<ComponentType>(() =>
-  import("./agent/ui/AgentDock")
+  pageLoaded()
+    .then(() => import("./agent/ui/AgentDock"))
     .then((m) => ({ default: m.AgentDock }))
     .catch(() => ({ default: () => null })),
 );

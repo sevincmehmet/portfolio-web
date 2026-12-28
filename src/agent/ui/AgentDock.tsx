@@ -70,7 +70,7 @@ export const AgentDock = () => {
         if (!event.currentTarget.matches(":hover")) setFocused(false);
       }}
       inert={hidden}
-      className={`fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:right-6 md:bottom-28 lg:bottom-8 z-[997] flex items-center gap-2.5 h-12 px-4 text-sm transition-[opacity,translate,border-color,color] duration-300 ${launcherStyle[viewMode]} ${hidden ? "opacity-0 translate-y-4" : ""}`}
+      className={`fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:right-6 md:bottom-28 lg:bottom-8 z-[997] flex items-center gap-2.5 h-12 px-4 text-sm starting:opacity-0 starting:translate-y-4 transition-[opacity,translate,border-color,color] duration-300 ${launcherStyle[viewMode]} ${hidden ? "opacity-0 translate-y-4" : ""}`}
     >
       <span className="text-amber-500">
         <PointerIcon />
