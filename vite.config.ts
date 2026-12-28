@@ -1,10 +1,12 @@
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { assertNoSecrets } from "./scripts/secretScan.ts";
-import { fakeAgent } from "./server/dev/fakeAgentPlugin.ts";
+import { fakeModel, localAgent } from "./server/dev/localAgentPlugin.ts";
+import { geminiSessions } from "./server/gemini.ts";
+import { usageLimits } from "./server/usageLimit.ts";
 
 const SITE = "https://twin-core.netlify.app";
 
@@ -52,36 +54,55 @@ const masShareHtml = (): Plugin => ({
 });
 
 // Asistanın anahtarı ve sunucu kodu tarayıcı paketine karışırsa build durur
-const secretScan = (): Plugin => ({
+const secretScan = (key: string | undefined): Plugin => ({
   name: "gizli-bilgi-taramasi",
   apply: "build",
   closeBundle() {
-    assertNoSecrets(resolve(__dirname, "dist"), process.env.ASISTAN_GEMINI_KEY);
+    assertNoSecrets(resolve(__dirname, "dist"), key);
   },
 });
 
-export default defineConfig(({ mode }) => ({
-  plugins: [
-    react(),
-    tailwindcss(),
-    masShareHtml(),
-    secretScan(),
-    mode === "asistan" && fakeAgent(),
-  ],
-  build: {
-    rolldownOptions: {
-      output: {
-        // Kütüphaneler ayrı parçada: uygulama kodu değişince tarayıcı
-        // önbelleğindeki react / framer-motion yeniden indirilmez
-        advancedChunks: {
-          groups: [
-            {
-              name: "vendor",
-              test: /node_modules[\\/](react|react-dom|react-router|framer-motion|motion-dom|motion-utils|scheduler)/,
-            },
-          ],
+// Asistanın yerel sunucusu: "asistan" sahte modelle, "gemini" .env'deki anahtarla
+const agentFor = (mode: string, env: Record<string, string>) => {
+  if (mode === "asistan") return localAgent(fakeModel(), { perDay: 1000, perVisitor: 1000 });
+  if (mode !== "gemini") return null;
+  if (!env.ASISTAN_GEMINI_KEY)
+    throw new Error(".env içinde ASISTAN_GEMINI_KEY yok (bkz. .env.example)");
+  return localAgent(
+    geminiSessions({
+      apiKey: env.ASISTAN_GEMINI_KEY,
+      model: env.ASISTAN_MODEL || undefined,
+    }),
+    usageLimits(env.ASISTAN_GUNLUK_SINIR),
+  );
+};
+
+export default defineConfig(({ mode }) => {
+  // Yalnız bu dosyada, Node tarafında okunur; import.meta.env'e geçmez
+  const env = loadEnv(mode, __dirname, "ASISTAN_");
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      masShareHtml(),
+      secretScan(env.ASISTAN_GEMINI_KEY),
+      agentFor(mode, env),
+    ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Kütüphaneler ayrı parçada: uygulama kodu değişince tarayıcı
+          // önbelleğindeki react / framer-motion yeniden indirilmez
+          advancedChunks: {
+            groups: [
+              {
+                name: "vendor",
+                test: /node_modules[\\/](react|react-dom|react-router|framer-motion|motion-dom|motion-utils|scheduler)/,
+              },
+            ],
+          },
         },
       },
     },
-  },
-}));
+  };
+});

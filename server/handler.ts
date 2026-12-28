@@ -5,11 +5,11 @@ import {
   type FailureCode,
 } from "../src/agent/protocol.ts";
 import { runAgent } from "./agentLoop.ts";
-import { ModelQuotaError, type StartSession } from "./model.ts";
+import { ModelRefusal, type StartSession } from "./model.ts";
 import type { Admission } from "./usageLimit.ts";
 
 const MAX_BODY_LENGTH = 6_000;
-const TIME_BUDGET_MS = 12_000;
+const TIME_BUDGET_MS = 20_000;
 
 const statusOf: Record<FailureCode, number> = {
   invalid: 400,
@@ -71,7 +71,8 @@ export const createHandler =
       return respond(await runAgent(agentRequest, startSession, signal));
     } catch (error) {
       if (signal.aborted) return respond(failure("timeout"));
-      if (error instanceof ModelQuotaError) return respond(failure("quota"));
+      if (error instanceof ModelRefusal && error.reason === "quota")
+        return respond(failure("quota"));
       console.error("asistan:", reasonOf(error));
       return respond(failure("failed"));
     }

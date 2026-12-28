@@ -4,22 +4,27 @@ import type { Connect, Plugin } from "vite";
 import { AGENT_ENDPOINT } from "../../src/agent/protocol.ts";
 import { geminiSessions } from "../gemini.ts";
 import { createHandler } from "../handler.ts";
-import { admit } from "../usageLimit.ts";
+import type { StartSession } from "../model.ts";
+import { admit, type UsageLimits } from "../usageLimit.ts";
 import { fakeGemini } from "./fakeGemini.ts";
 import { memoryStore } from "./memoryStore.ts";
 
+/** "npm run dev:asistan": anahtar istemez, ağa çıkmaz */
+export const fakeModel = (): StartSession =>
+  geminiSessions({ apiKey: "sahte", fetch: fakeGemini({ latencyMs: 500 }) });
+
 /**
- * "npm run dev:asistan": Netlify Function'ın yerine aynı handler'ı sahte
- * modelle çalıştırır. Anahtar istemez, ağa çıkmaz; build'e girmez.
+ * Netlify Function'ın yerel karşılığı: aynı handler ve aynı sınırlar, sayaç
+ * bellekte. Yalnız geliştirme sunucusunda çalışır, build'e girmez.
  */
-export const fakeAgent = (): Plugin => {
+export const localAgent = (
+  startSession: StartSession,
+  limits: UsageLimits,
+): Plugin => {
   const store = memoryStore();
   const handle = createHandler({
-    startSession: geminiSessions({
-      apiKey: "sahte",
-      fetch: fakeGemini({ latencyMs: 500 }),
-    }),
-    admit: (ip) => admit(store, ip, { perDay: 100, perVisitor: 50 }),
+    startSession,
+    admit: (ip) => admit(store, ip, limits),
   });
 
   const respond = async (req: IncomingMessage, res: ServerResponse) => {
@@ -43,7 +48,7 @@ export const fakeAgent = (): Plugin => {
   };
 
   return {
-    name: "sahte-asistan",
+    name: "yerel-asistan",
     configureServer: attach,
     configurePreviewServer: attach,
   };

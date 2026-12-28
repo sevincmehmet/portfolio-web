@@ -33,5 +33,13 @@ export interface SessionInput {
 
 export type StartSession = (input: SessionInput) => ModelSession;
 
-/** Sağlayıcının kendi kotası dolduğunda; diğer hatalardan ayrı gösterilir */
-export class ModelQuotaError extends Error {}
+export type RefusalReason = "quota" | "bad_key" | "bad_request";
+
+/** Sağlayıcı isteği bilerek geri çevirdi; yeniden denemek bir şey değiştirmez */
+export class ModelRefusal extends Error {
+  readonly reason: RefusalReason;
+  constructor(reason: RefusalReason) {
+    super(`Model isteği reddetti: ${reason}`);
+    this.reason = reason;
+  }
+}

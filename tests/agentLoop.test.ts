@@ -107,6 +107,36 @@ test("ikna edilmiş model bile yalnız zararsız eylem yaptırabilir", async () 
   ]);
 });
 
+test("takılan ve 5xx dönen çağrı bir kez yeniden denenir, ret denenmez", async () => {
+  const attempts = async (first: typeof fetch) => {
+    let count = 0;
+    const answer = fakeGemini();
+    const reply = await runAgent(
+      request("merhaba"),
+      geminiSessions({
+        apiKey: "sahte",
+        firstTryMs: 20,
+        fetch: (url, init) => (++count === 1 ? first(url, init) : answer(url, init)),
+      }),
+      new AbortController().signal,
+    ).catch((error: unknown) => error);
+    return { count, ok: !(reply instanceof Error) };
+  };
+  const hang: typeof fetch = (_url, init) =>
+    new Promise((_resolve, reject) =>
+      init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)),
+    );
+  assert.deepEqual(await attempts(hang), { count: 2, ok: true });
+  assert.deepEqual(
+    await attempts(async () => new Response("", { status: 503 })),
+    { count: 2, ok: true },
+  );
+  assert.deepEqual(
+    await attempts(async () => new Response("", { status: 429 })),
+    { count: 1, ok: false },
+  );
+});
+
 test("boş cevap hatadır; uzun cevap kısaltılır, işaretleme temizlenir", async () => {
   await assert.rejects(run(scripted([{ text: "", toolCalls: [] }]).startSession));
   const long = await run(

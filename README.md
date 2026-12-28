@@ -23,6 +23,7 @@ React 19 · TypeScript · Vite · Tailwind CSS 4 · framer-motion · React Route
 npm install
 npm run dev
 npm run dev:asistan   # asistan sahte modelle: anahtar istemez, ağa çıkmaz
+npm run dev:gemini    # asistan gerçek modelle: .env içinde anahtar ister (.env.example)
 npm test              # Node'un kendi test aracı (Node 22.18+)
 ```
 

@@ -6,8 +6,8 @@ import {
   type AgentRequest,
 } from "./protocol.ts";
 
-// Sunucunun 12 saniyelik bütçesinden biraz uzun: önce onun cevabı gelsin
-const TIMEOUT_MS = 15_000;
+// Sunucunun 20 saniyelik bütçesinden biraz uzun: önce onun cevabı gelsin
+const TIMEOUT_MS = 23_000;
 
 /** Hiç hata fırlatmaz; her aksaklık gösterilebilir bir koda dönüşür */
 export const askAgent = async (

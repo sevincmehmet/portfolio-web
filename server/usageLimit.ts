@@ -23,6 +23,15 @@ export interface UsageLimits {
   perVisitor: number;
 }
 
+const DEFAULT_DAILY_LIMIT = 100;
+const VISITOR_DAILY_LIMIT = 20;
+
+/** Canlıda da yerelde de aynı sınırlar; günlük toplam ortamdan değişebilir */
+export const usageLimits = (dailyLimit: string | undefined): UsageLimits => ({
+  perDay: Number(dailyLimit) > 0 ? Number(dailyLimit) : DEFAULT_DAILY_LIMIT,
+  perVisitor: VISITOR_DAILY_LIMIT,
+});
+
 export type Admission = "ok" | "day_full" | "visitor_full";
 
 const MAX_ATTEMPTS = 6;

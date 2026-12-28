@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Anahtarlar
+.env
+.env.*
+!.env.example

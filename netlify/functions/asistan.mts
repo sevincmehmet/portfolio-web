@@ -2,15 +2,16 @@ import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { geminiSessions } from "../../server/gemini.ts";
 import { createHandler } from "../../server/handler.ts";
-import { admit, type CounterStore } from "../../server/usageLimit.ts";
-
-const DEFAULT_DAILY_LIMIT = 100;
-const VISITOR_DAILY_LIMIT = 20;
+import {
+  admit,
+  usageLimits,
+  type CounterStore,
+} from "../../server/usageLimit.ts";
 
 // Ad bilerek GEMINI_API_KEY değil: Netlify AI Gateway o adı kendiliğinden
 // doldurur; asistan ancak sahibi anahtar koyunca açılsın.
 const apiKey = process.env.ASISTAN_GEMINI_KEY;
-const dailyLimit = Number(process.env.ASISTAN_GUNLUK_SINIR);
+const limits = usageLimits(process.env.ASISTAN_GUNLUK_SINIR);
 
 const blobCounter = (): CounterStore => {
   const store = getStore({ name: "asistan-sayac", consistency: "strong" });
@@ -42,11 +43,7 @@ const handle = createHandler({
   startSession: apiKey
     ? geminiSessions({ apiKey, model: process.env.ASISTAN_MODEL || undefined })
     : null,
-  admit: (ip) =>
-    admit(blobCounter(), ip, {
-      perDay: dailyLimit > 0 ? dailyLimit : DEFAULT_DAILY_LIMIT,
-      perVisitor: VISITOR_DAILY_LIMIT,
-    }),
+  admit: (ip) => admit(blobCounter(), ip, limits),
 });
 
 export default (request: Request, context: Context) =>
