@@ -379,10 +379,11 @@ const PortfolioLayout = () => {
 // --- ANA UYGULAMA ---
 function App() {
   return (
-    <ViewProvider>
-      {/* İşletim sisteminde "hareketi azalt" açıksa Framer Motion animasyonları sadeleşir */}
-      <MotionConfig reducedMotion="user">
-        <Router>
+    <Router>
+      {/* Varsayılan görünüm adrese göre değişir; bu yüzden Router'ın içinde */}
+      <ViewProvider>
+        {/* İşletim sisteminde "hareketi azalt" açıksa Framer Motion animasyonları sadeleşir */}
+        <MotionConfig reducedMotion="user">
           {/* Router'ın içi, useLocation'ı çağırabilmemiz için güvenli bölge */}
           <DynamicTitle />
           <Routes>
@@ -399,9 +400,9 @@ function App() {
               }
             />
           </Routes>
-        </Router>
-      </MotionConfig>
-    </ViewProvider>
+        </MotionConfig>
+      </ViewProvider>
+    </Router>
   );
 }
 

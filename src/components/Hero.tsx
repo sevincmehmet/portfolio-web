@@ -583,7 +583,10 @@ export default function Hero({ data = heroContent["mas"] }: HeroProps) {
                   style={{ transformStyle: "preserve-3d" }}
                   className="relative w-72 md:w-[26rem] aspect-[3/4] z-10 group transform-gpu"
                 >
-                  <div className="absolute inset-0 bg-white/[0.02] md:backdrop-blur-[4px] border border-white/10 rounded-[2.5rem] shadow-xl md:shadow-[0_0_60px_rgba(0,0,0,0.6)] z-20"></div>
+                  {/* MAS'ın Zen fotoğrafı net görünsün; buzlu cam yalnız DAS'ta */}
+                  <div
+                    className={`absolute inset-0 bg-white/[0.02] ${profile === "das" ? "md:backdrop-blur-[4px]" : ""} border border-white/10 rounded-[2.5rem] shadow-xl md:shadow-[0_0_60px_rgba(0,0,0,0.6)] z-20`}
+                  ></div>
                   <img
                     src={data.zen.image}
                     alt={ownerName}
