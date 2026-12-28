@@ -1,6 +1,6 @@
 # Twin_Core — Portfolyo
 
-İki kişilik portfolyo sitesi: **Mehmet Ali Sevinç** (Frontend Developer) ve **Dursun Ali Sevinç**. Her profil kendi adresinde, aynı kod tabanından.
+İki kişilik portfolyo sitesi: **Mehmet Ali Sevinç** (Product Engineer) ve **Dursun Ali Sevinç**. Her profil kendi adresinde, aynı kod tabanından.
 
 **Canlı:** https://twin-core.netlify.app/mas
 

@@ -32,7 +32,7 @@ export const Footer = () => {
     mas: {
       shortName: "MAS.",
       fullName: "Mehmet Ali Sevinç",
-      role: "Product Developer · Tasarım · Frontend · AI destekli geliştirme",
+      role: "Product Engineer · Tasarım · Frontend · AI destekli geliştirme",
       brand: "MAS. 2026",
     },
     das: {

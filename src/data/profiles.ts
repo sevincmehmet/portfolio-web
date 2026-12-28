@@ -25,7 +25,7 @@ export const profiles: Record<ProfileId, ProfileInfo> = {
   mas: {
     shortName: "MAS.",
     fullName: "Mehmet Ali Sevinç",
-    role: "Product Developer",
+    role: "Product Engineer",
     tagline: "Tasarım · Frontend · AI destekli geliştirme",
     email: "sevincmehmetali716@gmail.com",
     linkedin: "https://linkedin.com/in/mehmet-ali-sevinç-2a8521254",

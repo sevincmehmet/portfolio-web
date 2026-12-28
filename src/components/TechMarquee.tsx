@@ -10,7 +10,7 @@ export const TechMarquee = () => {
     "CLAUDE CODE",
     "ELECTRON",
     "SIGNALR",
-    ".NET",
+    "PYTHON",
     "GOOGLE ADK",
   ];
   const dasTech = [

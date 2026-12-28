@@ -45,8 +45,8 @@ const productRules = [
     desc: "Ekip taşıma, talep gönderme gibi yazma işlemleri onay olmadan çalışmaz, geri alınabilir.",
   },
   {
-    title: "Ölç ve düzelt",
-    desc: "Küçük eval'lerle modelin sızdırdığı ya da uydurduğu yeri bulur, aracı düzeltirim.",
+    title: "Araçları test et",
+    desc: "Ajanın kullandığı araçları Python testleriyle dener, hatalı olanı düzeltirim.",
   },
 ];
 

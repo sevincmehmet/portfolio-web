@@ -355,7 +355,8 @@ export default function Hero({ data = heroContent["mas"] }: HeroProps) {
                 <img
                   src={data.bento.image}
                   alt={ownerName}
-                  className="w-full h-full object-cover object-center transform group-hover:scale-110 transition-transform duration-1000 ease-out"
+                  // MAS'ın fotoğrafında yüz sağda: dar kartta kesilmesin
+                  className={`w-full h-full object-cover ${profile === "das" ? "object-center" : "object-[80%_0%]"} transform group-hover:scale-110 transition-transform duration-1000 ease-out`}
                 />
                 <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0A0A0F] via-[#0A0A0F]/50 to-transparent"></div>
                 <div className="absolute bottom-6 left-6 z-20">

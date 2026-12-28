@@ -52,7 +52,7 @@ export const aboutData: Record<"mas" | "das", AboutContent> = {
       description:
         "Arayüzü, ürünü ve işi birlikte düşünen bir yazılım geliştiricisiyim. Bilgisayar Mühendisliği okurken tam zamanlı çalışmaya başladım. Detaysoft'ta kurumsal personel yönetimi, organizasyon ağacı, yetkiye göre değişen ekranlar ve SignalR ile gerçek zamanlı paneller geliştirdim. Artersoft'ta yapay zekayla üretilmiş monolitik bir platformu yeniden yapılandırdım ve arayüz tasarımını üstlendim. Bugün Jollin'de web ve organizatör panelini geliştiriyor, ürünü tasarımdan canlıya kadar götürüyorum; yanında ai-lab'de Python, LLM API ve tool use çalışıyorum. Ekip çalışmasını Toplum Gönüllüleri'nde sahada öğrendim.",
       stats: [
-        { value: "3,5+ yıl", label: "Profesyonel deneyim" },
+        { value: "4 yıl", label: "Profesyonel deneyim" },
         { value: "2026", label: "Bilgisayar Müh. mezunu" },
         { value: "Türkiye", label: "Uzaktan / ofis, taşınmaya açık" },
       ],
@@ -78,7 +78,7 @@ export const aboutData: Record<"mas" | "das", AboutContent> = {
       },
       uiux: {
         title: "Şu an: AI Product Engineer yolunda",
-        desc: "12 haftalık bir planla Python, LLM API, tool use ve eval çalışıyorum; her hafta ai-lab reposuna ekleniyor. Hafta 1 tamam: Python temelleri, Pydantic ve FastAPI ile bir etkinlik API'si.",
+        desc: "12 haftalık bir planla Python, LLM API ve tool use çalışıyorum; her hafta ai-lab reposuna ekleniyor. Hafta 1 tamam: Python temelleri, Pydantic ve FastAPI ile bir etkinlik API'si.",
         icon: "🧪",
         link: {
           label: "ai-lab · Hafta 1 tamam",

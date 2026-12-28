@@ -99,7 +99,7 @@ export const projectsData: Record<ProfileId, Project[]> = {
       ],
       links: [{ label: "Canlı Site", url: "https://jollin.com.tr/" }],
       color: "from-orange-500/20",
-      role: "Product Developer · ekip projesi",
+      role: "Product Engineer · ekip projesi",
       aiBuilt: true,
       handBuilt: true,
     },
@@ -161,12 +161,12 @@ export const projectsData: Record<ProfileId, Project[]> = {
         'Bir organizasyon asistanına "şu kişiyi bul, ekibini taşı, talebi onayla" dendiğinde modelin yetkisini aşmaması, gizli veriyi sızdırmaması ve kritik işlemleri sormadan yapmaması gerekiyor.',
       desc: "İşi iki küçük ajana böldüm: Yönetici Asistanı ve Çalışan Asistanı. Her birinin belli araçları ve kapsamı var. Yetki kontrolü prompt'ta değil kodda; ekip taşıma ve talep gönderme gibi işlemler insan onayı olmadan çalışmıyor.",
       longDesc:
-        "Detaysoft'ta hiyerarşiye göre yetkilendirilen org tree arayüzleri geliştirmiştim; bu projede aynı problemi yapay zeka ajanlarıyla ele aldım. Google ADK ile yazılmış iki ajan var: Yönetici Asistanı kişi buluyor, raporlama zincirini gösteriyor, ekip taşıyor ve gelen talepleri onaylıyor; Çalışan Asistanı talebi taslaklayıp araç içinde çalışan küçük bir triyaj ajanıyla doğru yöneticiye yönlendiriyor. Yetki kontrolü before_tool_callback'te: model ne kadar ikna edilirse edilsin kapsam dışı araç çalışmıyor. Yazma işlemleri require_confirmation ile insan onayı bekliyor ve işlem kaydından geri alınabiliyor. Gerçek modele karşı küçük bir güvenlik eval'i yazdım (9 saldırı/kontrol vakası): model isim sızdırmadı ama gizlenen bir sayıyı uydurdu; araç cevabını düzelterek giderdim. Eval küçük ve çok turlu konuşmalar henüz kapsam dışı. Örnek organizasyon tamamen uydurma 18 kişiden oluşuyor.",
+        "Detaysoft'ta hiyerarşiye göre yetkilendirilen org tree arayüzleri geliştirmiştim; bu projede aynı problemi yapay zeka ajanlarıyla ele aldım. Google ADK ile yazılmış iki ajan var: Yönetici Asistanı kişi buluyor, raporlama zincirini gösteriyor, ekip taşıyor ve gelen talepleri onaylıyor; Çalışan Asistanı talebi taslaklayıp araç içinde çalışan küçük bir triyaj ajanıyla doğru yöneticiye yönlendiriyor. Yetki kontrolü before_tool_callback'te: model ne kadar ikna edilirse edilsin kapsam dışı araç çalışmıyor. Yazma işlemleri require_confirmation ile insan onayı bekliyor ve işlem kaydından geri alınabiliyor. Ajanların araçlarını, modeli çağırmadan Python testleriyle deniyorum. Örnek organizasyon tamamen uydurma 18 kişiden oluşuyor.",
       features: [
         "İki ajan + araç içinde çalışan triyaj ajanı: her ajan yalnızca kendi araçlarına erişiyor (en az yetki)",
         "before_tool_callback ile kodda hiyerarşik yetki kontrolü: arayüz gizler, kod engeller",
         "require_confirmation ile insan onayı; işlem kaydından geri alma",
-        "Gerçek Gemini modeline karşı küçük saldırı/sızıntı eval'i + LLM'siz araç testleri",
+        "Ajanların araçları için LLM'siz Python testleri",
         'Araç çağrılarına canlı tepki veren React + d3-hierarchy ağaç arayüzü ve "ajan nasıl düşündü" zaman çizelgesi',
         "Backend ve API anahtarı olmadan denenebilen mock modu; ADK kavramlarını anlatan 8 derslik öğrenme paneli",
       ],

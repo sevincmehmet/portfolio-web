@@ -33,7 +33,7 @@ export const experienceData: Partial<Record<ProfileId, ExperienceEntry[]>> = {
   mas: [
     {
       company: "Jollin",
-      role: "Product Developer",
+      role: "Product Engineer",
       // web-app ilk commit Ocak 2026
       period: "Ocak 2026 – Halen",
       type: "Ekip projesi · devam ediyor",
