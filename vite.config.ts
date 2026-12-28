@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { assertNoSecrets } from "./scripts/secretScan.ts";
+import { fakeAgent } from "./server/dev/fakeAgentPlugin.ts";
 
 const SITE = "https://twin-core.netlify.app";
 
@@ -49,8 +51,23 @@ const masShareHtml = (): Plugin => ({
   },
 });
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), masShareHtml()],
+// Asistanın anahtarı ve sunucu kodu tarayıcı paketine karışırsa build durur
+const secretScan = (): Plugin => ({
+  name: "gizli-bilgi-taramasi",
+  apply: "build",
+  closeBundle() {
+    assertNoSecrets(resolve(__dirname, "dist"), process.env.ASISTAN_GEMINI_KEY);
+  },
+});
+
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    masShareHtml(),
+    secretScan(),
+    mode === "asistan" && fakeAgent(),
+  ],
   build: {
     rolldownOptions: {
       output: {
@@ -67,4 +84,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

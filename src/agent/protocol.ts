@@ -1,0 +1,96 @@
+import type { ViewMode } from "../context/viewContextBase.ts";
+import {
+  isRecord,
+  parseAction,
+  projectSlugs,
+  viewModes,
+  type AgentAction,
+} from "./tools.ts";
+
+// Tarayıcı ile sunucu arasındaki sözleşme. İki yön de "unknown" gelir ve
+// burada doğrulanır: ne ziyaretçinin isteğine ne ağdan gelen cevaba güvenilir.
+
+export const AGENT_ENDPOINT = "/api/asistan";
+export const MAX_QUESTION_LENGTH = 300;
+export const MAX_ANSWER_LENGTH = 700;
+export const MAX_HISTORY = 3;
+export const MAX_ACTIONS = 3;
+
+export interface Turn {
+  question: string;
+  answer: string;
+}
+
+export interface AgentRequest {
+  question: string;
+  history: Turn[];
+  /** "Bu proje" gibi sorular için ziyaretçinin baktığı yer */
+  view: ViewMode;
+  openProject: string | null;
+}
+
+export const failureCodes = [
+  "disabled",
+  "quota",
+  "rate_limited",
+  "invalid",
+  "timeout",
+  "failed",
+] as const;
+export type FailureCode = (typeof failureCodes)[number];
+
+export type AgentReply =
+  | { ok: true; answer: string; actions: AgentAction[] }
+  | { ok: false; code: FailureCode };
+
+export const failure = (code: FailureCode): AgentReply => ({ ok: false, code });
+
+const oneOfOrNull = <V extends string>(
+  values: readonly V[],
+  value: unknown,
+): V | null => values.find((candidate) => candidate === value) ?? null;
+
+const text = (value: unknown, max: number): string | null => {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed && trimmed.length <= max ? trimmed : null;
+};
+
+const parseTurn = (value: unknown): Turn | null => {
+  if (!isRecord(value)) return null;
+  const question = text(value.question, MAX_QUESTION_LENGTH);
+  const answer = text(value.answer, MAX_ANSWER_LENGTH);
+  return question && answer ? { question, answer } : null;
+};
+
+export const parseRequest = (body: unknown): AgentRequest | null => {
+  if (!isRecord(body)) return null;
+  const question = text(body.question, MAX_QUESTION_LENGTH);
+  const view = oneOfOrNull(viewModes, body.view);
+  if (!question || !view) return null;
+  const history = Array.isArray(body.history) ? body.history : [];
+  return {
+    question,
+    view,
+    history: history
+      .slice(-MAX_HISTORY)
+      .map(parseTurn)
+      .filter((turn) => turn !== null),
+    openProject: oneOfOrNull(projectSlugs, body.openProject),
+  };
+};
+
+export const parseReply = (body: unknown): AgentReply => {
+  if (!isRecord(body)) return failure("failed");
+  if (body.ok !== true)
+    return failure(oneOfOrNull(failureCodes, body.code) ?? "failed");
+  const answer = text(body.answer, MAX_ANSWER_LENGTH);
+  if (!answer || !Array.isArray(body.actions)) return failure("failed");
+  const actions = body.actions
+    .slice(0, MAX_ACTIONS)
+    .map((item) =>
+      isRecord(item) ? parseAction(item.tool, item.args) : { ok: false as const },
+    )
+    .flatMap((parsed) => (parsed.ok ? [parsed.action] : []));
+  return { ok: true, answer, actions };
+};

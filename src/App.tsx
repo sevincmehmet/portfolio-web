@@ -23,6 +23,7 @@ import { LiveProjects } from "./components/LiveProjects";
 import { Experience } from "./components/Experience";
 import { ArchiveProjects } from "./components/ArchiveProjects";
 import { MobileTabBar } from "./components/MobileTabBar";
+import { AgentDock } from "./agent/ui/AgentDock";
 import { ViewProvider } from "./context/ViewContext";
 import { useView } from "./context/useView";
 
@@ -400,6 +401,8 @@ function App() {
               }
             />
           </Routes>
+          {/* Sayfaların kardeşi: kendi durumu değişince hiçbir bölüm yeniden çizilmez */}
+          <AgentDock />
         </MotionConfig>
       </ViewProvider>
     </Router>
