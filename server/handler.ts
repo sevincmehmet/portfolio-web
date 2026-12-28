@@ -4,8 +4,8 @@ import {
   type AgentReply,
   type FailureCode,
 } from "../src/agent/protocol.ts";
-import { runAgent } from "./agentLoop.ts";
-import { ModelRefusal, type StartSession } from "./model.ts";
+import { runAgent } from "../src/agent/engine/agentLoop.ts";
+import { ModelRefusal, type StartSession } from "../src/agent/engine/model.ts";
 import type { Admission } from "./usageLimit.ts";
 
 const MAX_BODY_LENGTH = 6_000;

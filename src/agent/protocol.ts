@@ -39,11 +39,16 @@ export const failureCodes = [
 ] as const;
 export type FailureCode = (typeof failureCodes)[number];
 
-export type AgentReply =
-  | { ok: true; answer: string; actions: AgentAction[] }
-  | { ok: false; code: FailureCode };
+/** Yalnız ziyaretçinin kendi anahtarıyla sorduğu yolda görülür */
+export type OwnKeyFailureCode = FailureCode | "bad_key" | "own_quota";
 
-export const failure = (code: FailureCode): AgentReply => ({ ok: false, code });
+export type AgentReply<Code = FailureCode> =
+  | { ok: true; answer: string; actions: AgentAction[] }
+  | { ok: false; code: Code };
+
+export const failure = <Code extends OwnKeyFailureCode>(
+  code: Code,
+): { ok: false; code: Code } => ({ ok: false, code });
 
 const oneOfOrNull = <V extends string>(
   values: readonly V[],

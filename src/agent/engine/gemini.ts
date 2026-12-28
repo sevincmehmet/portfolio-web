@@ -1,4 +1,4 @@
-import { isRecord } from "../src/agent/tools.ts";
+import { isRecord } from "../tools.ts";
 import {
   ModelRefusal,
   type ModelTurn,

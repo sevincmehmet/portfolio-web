@@ -1,4 +1,4 @@
-import type { ToolDeclaration } from "../src/agent/tools.ts";
+import type { ToolDeclaration } from "../tools.ts";
 
 // Döngünün sağlayıcıdan beklediği en küçük arayüz. Başka bir modele geçmek,
 // bunu uygulayan ikinci bir dosya yazmak demek; döngü değişmez.

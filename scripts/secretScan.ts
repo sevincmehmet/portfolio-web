@@ -3,12 +3,12 @@ import { join } from "node:path";
 
 // Tarayıcıya giden dosyalarda sunucuya ait hiçbir iz olmamalı: anahtarın
 // kendisi, bilinen anahtar biçimleri ya da sunucu kodunun içeri sızdığını
-// gösteren işaretler.
+// gösteren işaretler. (Agent döngüsü ve model uç noktası bunlardan değil:
+// kendi anahtarını giren ziyaretçi için tarayıcıda da çalışırlar.)
 const FORBIDDEN: [string, RegExp][] = [
   ["Google API anahtarı", /AIza[\w-]{35}/],
   ["ortam değişkeni adı", /ASISTAN_GEMINI_KEY/],
-  ["model uç noktası", /generativelanguage\.googleapis\.com/],
-  ["sistem mesajı", /<ziyaretci>/],
+  ["sunucu sayacı", /asistan-sayac/],
 ];
 
 export const findLeaks = (content: string, key?: string): string[] => [

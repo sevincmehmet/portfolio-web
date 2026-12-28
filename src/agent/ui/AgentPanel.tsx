@@ -1,4 +1,11 @@
-import { useEffect, useRef } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import { useView } from "../../context/useView";
 import { presets } from "../presets";
 import { useAgent } from "../useAgent";
@@ -6,15 +13,39 @@ import { agentTheme } from "./agentTheme";
 import { Composer } from "./Composer";
 import { ExchangeView } from "./ExchangeView";
 import { CloseIcon } from "./icons";
+import type { OwnKeyFormProps } from "./OwnKeyForm";
 import { TourBar } from "./TourBar";
 import { useKeyboardInset } from "./useKeyboardInset";
 
+const OwnKeyForm = lazy<ComponentType<OwnKeyFormProps>>(() =>
+  import("./OwnKeyForm")
+    .then((m) => ({ default: m.OwnKeyForm }))
+    .catch(() => ({ default: OwnKeyUnavailable })),
+);
+
+const OwnKeyUnavailable = () => (
+  <p role="alert" className="text-sm text-white/75">
+    Bu bölüm yüklenemedi. Sayfayı yenileyip yeniden deneyin.
+  </p>
+);
+
+export interface AgentPanelProps {
+  ownKey: string | null;
+  onOwnKeyChange: (key: string | null) => void;
+  onClose: () => void;
+}
+
 // Diyalog değil, sayfanın yanında duran bir bölge: asistan sayfayı oynatırken
 // arkadaki içerik görünür ve kullanılabilir kalmalı.
-export const AgentPanel = ({ onClose }: { onClose: () => void }) => {
+export const AgentPanel = ({
+  ownKey,
+  onOwnKeyChange,
+  onClose,
+}: AgentPanelProps) => {
   const { viewMode } = useView();
   const { exchange, ask, runPreset, cancel, undo, endTour, goToSection } =
-    useAgent();
+    useAgent({ value: ownKey, onRejected: () => onOwnKeyChange(null) });
+  const [enteringKey, setEnteringKey] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const theme = agentTheme[viewMode];
@@ -33,7 +64,14 @@ export const AgentPanel = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => {
     if (document.activeElement === document.body)
       panel.current?.focus({ preventScroll: true });
-  }, [exchange]);
+  }, [exchange, enteringKey, ownKey]);
+
+  const startWithKey = (key: string) => {
+    onOwnKeyChange(key);
+    setEnteringKey(false);
+    // Kota ya da kapalı mesajından gelindiyse yarım kalan soruyu sürdür
+    if (exchange?.status === "failed") void ask(exchange.question, key);
+  };
 
   return (
     <aside
@@ -68,12 +106,25 @@ export const AgentPanel = ({ onClose }: { onClose: () => void }) => {
           goTo={goToSection}
           onEnd={endTour}
         />
+      ) : enteringKey ? (
+        <Suspense fallback={null}>
+          <OwnKeyForm
+            view={viewMode}
+            onUse={startWithKey}
+            onCancel={() => setEnteringKey(false)}
+          />
+        </Suspense>
       ) : (
         <>
           {/* Canlı bölge yerinde durur, içi değişir: ekran okuyucu ancak böyle duyurur */}
           <div role="status" className="min-h-0 overflow-y-auto empty:hidden">
             {exchange && (
-              <ExchangeView exchange={exchange} view={viewMode} onUndo={undo} />
+              <ExchangeView
+                exchange={exchange}
+                view={viewMode}
+                onUndo={undo}
+                onEnterKey={() => setEnteringKey(true)}
+              />
             )}
           </div>
 
@@ -101,10 +152,22 @@ export const AgentPanel = ({ onClose }: { onClose: () => void }) => {
             onAsk={ask}
             onCancel={cancel}
           />
-          <p className="text-[0.7rem] leading-snug text-white/55">
-            Yazdığınızı yapay zeka cevaplar ve bunun için Google'ın modeline
-            gönderilir. Yanılabilir.
-          </p>
+          <div className="text-[0.7rem] leading-snug text-white/55">
+            <p>
+              Yazdığınızı yapay zeka cevaplar ve bunun için Google'ın modeline
+              gönderilir. Yanılabilir.
+            </p>
+            {ownKey && "Kendi anahtarınızla soruyorsunuz. "}
+            <button
+              type="button"
+              onClick={() =>
+                ownKey ? onOwnKeyChange(null) : setEnteringKey(true)
+              }
+              className="h-11 -mb-3 underline underline-offset-4 decoration-white/25 hover:text-white transition-colors"
+            >
+              {ownKey ? "Anahtarı sil" : "Kendi Gemini anahtarınızı kullanın"}
+            </button>
+          </div>
         </>
       )}
     </aside>

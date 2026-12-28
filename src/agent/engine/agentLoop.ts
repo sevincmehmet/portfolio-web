@@ -3,13 +3,13 @@ import {
   MAX_ANSWER_LENGTH,
   type AgentReply,
   type AgentRequest,
-} from "../src/agent/protocol.ts";
+} from "../protocol.ts";
 import {
   movesVisitor,
   parseAction,
   toolDeclarations,
   type AgentAction,
-} from "../src/agent/tools.ts";
+} from "../tools.ts";
 import type { StartSession, ToolCall, ToolResult } from "./model.ts";
 import { systemPrompt, visitorMessage } from "./prompt.ts";
 

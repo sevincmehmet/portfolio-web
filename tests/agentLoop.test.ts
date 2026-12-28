@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AgentRequest } from "../src/agent/protocol.ts";
-import { MAX_STEPS, runAgent } from "../server/agentLoop.ts";
+import { MAX_STEPS, runAgent } from "../src/agent/engine/agentLoop.ts";
 import { fakeGemini } from "../server/dev/fakeGemini.ts";
-import { geminiSessions } from "../server/gemini.ts";
-import type { ModelTurn, StartSession, ToolResult } from "../server/model.ts";
+import { geminiSessions } from "../src/agent/engine/gemini.ts";
+import type { ModelTurn, StartSession, ToolResult } from "../src/agent/engine/model.ts";
 
 const request = (question: string): AgentRequest => ({
   question,

@@ -9,11 +9,12 @@ import { flushSync } from "react-dom";
 import { useView } from "../../context/useView";
 import type { ViewMode } from "../../context/viewContextBase";
 import { useHideOnScrollDown } from "../../hooks/useHideOnScrollDown";
+import type { AgentPanelProps } from "./AgentPanel";
 import { PointerIcon } from "./icons";
 
 // Önce yalnız bu düğme iner; panel ve agent kodu niyet görülünce.
 const importPanel = () => import("./AgentPanel");
-const AgentPanel = lazy<ComponentType<{ onClose: () => void }>>(() =>
+const AgentPanel = lazy<ComponentType<AgentPanelProps>>(() =>
   importPanel()
     .then((m) => ({ default: m.AgentPanel }))
     // Yeni yayından sonra eski parça sunucuda olmayabilir; site ayakta kalsın
@@ -33,6 +34,9 @@ export const AgentDock = () => {
   const { viewMode } = useView();
   const scrolledAway = useHideOnScrollDown();
   const [open, setOpen] = useState(false);
+  // Ziyaretçinin kendi anahtarı: yalnız bellekte. Panel kapanıp açılınca durur,
+  // sayfa yenilenince ya da MAS sayfalarından çıkınca kaybolur.
+  const [ownKey, setOwnKey] = useState<string | null>(null);
   // Klavye odağı buradayken kaydırma düğmeyi gizlemesin
   const [focused, setFocused] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -50,7 +54,11 @@ export const AgentDock = () => {
   if (open)
     return (
       <Suspense fallback={null}>
-        <AgentPanel onClose={close} />
+        <AgentPanel
+          ownKey={ownKey}
+          onOwnKeyChange={setOwnKey}
+          onClose={close}
+        />
       </Suspense>
     );
 

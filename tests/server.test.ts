@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { cleanApiKey } from "../src/agent/apiKey.ts";
+import { askWithOwnKey } from "../src/agent/askWithOwnKey.ts";
 import { fakeGemini } from "../server/dev/fakeGemini.ts";
 import { memoryStore } from "../server/dev/memoryStore.ts";
-import { geminiSessions } from "../server/gemini.ts";
+import { geminiSessions } from "../src/agent/engine/gemini.ts";
 import { createHandler, type HandlerDeps } from "../server/handler.ts";
 import { admit } from "../server/usageLimit.ts";
 import { findLeaks } from "../scripts/secretScan.ts";
@@ -109,6 +111,54 @@ test("yeni gün sayacı sıfırlar, eski kaydı siler; IP kayda yazılmaz", asyn
   assert.doesNotMatch(JSON.stringify(record), /9\.9\.9\.9/);
   await admit(store, "9.9.9.9", limits, new Date("2027-01-02T10:00:00Z"));
   assert.deepEqual(store.keys(), ["2027-01-02"]);
+});
+
+test("kendi anahtarı: aynı döngü, hatalar anlaşılır kodlara düşer", async () => {
+  const request = {
+    question: "Mini-ERP nedir?",
+    history: [],
+    view: "bento" as const,
+    openProject: null,
+  };
+  const ask = (fetch: typeof globalThis.fetch) =>
+    askWithOwnKey(request, {
+      apiKey: "ziyaretci-anahtari",
+      signal: new AbortController().signal,
+      fetch,
+    });
+  const refuse = (status: number, message: string) => async () =>
+    Response.json({ error: { message } }, { status });
+
+  const reply = await ask(fakeGemini());
+  assert.ok(reply.ok);
+  assert.equal(reply.actions[0].tool, "open_project");
+  assert.deepEqual(await ask(refuse(400, "API key not valid.")), {
+    ok: false,
+    code: "bad_key",
+  });
+  assert.deepEqual(await ask(refuse(429, "")), { ok: false, code: "own_quota" });
+  assert.deepEqual(await ask(refuse(400, "Unknown field")), {
+    ok: false,
+    code: "failed",
+  });
+});
+
+test("sitenin anahtarı bozuksa ziyaretçiye anahtar hatası gösterilmez", async () => {
+  const { body } = await post("merhaba", {
+    startSession: geminiSessions({
+      apiKey: "sahte",
+      fetch: async () =>
+        Response.json({ error: { message: "API key not valid" } }, { status: 400 }),
+    }),
+  });
+  assert.deepEqual(body, { ok: false, code: "failed" });
+});
+
+test("anahtar biçimi: bariz yanlışlar elenir", () => {
+  const key = "AbC-1_2.".repeat(5);
+  assert.equal(cleanApiKey(`  ${key}\n`), key);
+  for (const wrong of ["", "kisa", `${key} ${key}`, "https://aistudio.google.com/apikey"])
+    assert.equal(cleanApiKey(wrong), null, wrong);
 });
 
 test("gizli bilgi taraması anahtarı ve sunucu izini yakalar", () => {

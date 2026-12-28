@@ -1,10 +1,10 @@
 import type { ViewMode } from "../../context/viewContextBase";
 import { profiles } from "../../data/profiles";
 import type { Exchange } from "../agentState";
-import type { FailureCode } from "../protocol";
+import type { OwnKeyFailureCode } from "../protocol";
 import { agentTheme } from "./agentTheme";
 
-const failureText: Record<FailureCode, string> = {
+const failureText: Record<OwnKeyFailureCode, string> = {
   disabled:
     "Serbest sorular şu an kapalı. Hazır sorular çalışıyor; gerisi için e-posta en hızlısı.",
   quota:
@@ -14,7 +14,14 @@ const failureText: Record<FailureCode, string> = {
   invalid: "Bu soruyu alamadım. Daha kısa yazıp yeniden deneyin.",
   timeout: "Cevap çok uzadı, bekletmeyeyim. Yeniden deneyin ya da hazır sorulardan seçin.",
   failed: "Şu an cevap veremiyorum. Hazır sorular çalışıyor.",
+  bad_key:
+    "Google bu anahtarı kabul etmedi, ben de sildim. Kontrol edip yeniden girebilirsiniz.",
+  own_quota:
+    "Google, anahtarınızın kotasının dolduğunu söylüyor. Biraz sonra yeniden deneyin.",
 };
+
+// Ziyaretçinin kendi anahtarının işe yarayacağı durumlar
+const keyHelps = new Set<OwnKeyFailureCode>(["disabled", "quota", "bad_key"]);
 
 const { mas } = profiles;
 const contactLinks = [
@@ -27,9 +34,15 @@ interface ExchangeViewProps {
   exchange: Exchange;
   view: ViewMode;
   onUndo: () => void;
+  onEnterKey: () => void;
 }
 
-export const ExchangeView = ({ exchange, view, onUndo }: ExchangeViewProps) => {
+export const ExchangeView = ({
+  exchange,
+  view,
+  onUndo,
+  onEnterKey,
+}: ExchangeViewProps) => {
   const theme = agentTheme[view];
 
   if (exchange.status === "thinking")
@@ -37,9 +50,20 @@ export const ExchangeView = ({ exchange, view, onUndo }: ExchangeViewProps) => {
 
   if (exchange.status === "failed")
     return (
-      <p className="text-[0.95rem] leading-relaxed text-white/85">
-        {failureText[exchange.code]}
-      </p>
+      <div className="space-y-3">
+        <p className="text-[0.95rem] leading-relaxed text-white/85">
+          {failureText[exchange.code]}
+        </p>
+        {keyHelps.has(exchange.code) && (
+          <button
+            type="button"
+            onClick={onEnterKey}
+            className={`h-11 text-sm transition-colors ${theme.link}`}
+          >
+            Kendi Gemini anahtarınızla sorun
+          </button>
+        )}
+      </div>
     );
 
   const { answer, outcome, undone } = exchange;

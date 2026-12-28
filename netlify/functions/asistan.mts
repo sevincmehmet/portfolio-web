@@ -1,6 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
-import { geminiSessions } from "../../server/gemini.ts";
+import { geminiSessions } from "../../src/agent/engine/gemini.ts";
 import { createHandler } from "../../server/handler.ts";
 import {
   admit,

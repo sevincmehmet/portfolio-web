@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { assertNoSecrets } from "./scripts/secretScan.ts";
 import { fakeModel, localAgent } from "./server/dev/localAgentPlugin.ts";
-import { geminiSessions } from "./server/gemini.ts";
+import { geminiSessions } from "./src/agent/engine/gemini.ts";
 import { usageLimits } from "./server/usageLimit.ts";
 
 const SITE = "https://twin-core.netlify.app";
@@ -98,6 +98,12 @@ export default defineConfig(({ mode }) => {
               {
                 name: "vendor",
                 test: /node_modules[\\/](react|react-dom|react-router|framer-motion|motion-dom|motion-utils|scheduler)/,
+              },
+              {
+                // Sayfaların ve sonradan inen parçaların (proje detayı,
+                // asistan) ortak kullandıkları
+                name: "ortak",
+                test: /src[\\/](context|data|hooks|theme)[\\/]/,
               },
             ],
           },

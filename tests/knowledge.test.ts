@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildKnowledge } from "../server/knowledge.ts";
-import { visitorMessage } from "../server/prompt.ts";
+import { buildKnowledge } from "../src/agent/engine/knowledge.ts";
+import { visitorMessage } from "../src/agent/engine/prompt.ts";
 import { experienceData } from "../src/data/experienceData.ts";
 import { profiles } from "../src/data/profiles.ts";
 import { projectsData } from "../src/data/projectsData.ts";

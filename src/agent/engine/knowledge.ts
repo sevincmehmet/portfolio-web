@@ -1,11 +1,11 @@
-import { aboutData } from "../src/data/aboutData.ts";
+import { aboutData } from "../../data/aboutData.ts";
 import {
   educationLine,
   experienceData,
   volunteeringLine,
-} from "../src/data/experienceData.ts";
-import { profiles } from "../src/data/profiles.ts";
-import { projectsData, type Project } from "../src/data/projectsData.ts";
+} from "../../data/experienceData.ts";
+import { profiles } from "../../data/profiles.ts";
+import { projectsData, type Project } from "../../data/projectsData.ts";
 
 // Modelin bildiği her şey sitenin kendi verisinden türetilir: site güncellenince
 // asistan da güncellenir. Yalnız "mas" okunur; "das" verisi buraya hiç girmez.

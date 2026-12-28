@@ -1,6 +1,6 @@
 import {
   MAX_HISTORY,
-  type FailureCode,
+  type OwnKeyFailureCode,
   type Turn,
 } from "./protocol.ts";
 import type { Outcome } from "./useSiteActions.ts";
@@ -10,7 +10,7 @@ import type { Outcome } from "./useSiteActions.ts";
 
 export type Exchange =
   | { status: "thinking"; question: string }
-  | { status: "failed"; question: string; code: FailureCode }
+  | { status: "failed"; question: string; code: OwnKeyFailureCode }
   | {
       status: "answered";
       question: string;
@@ -28,7 +28,7 @@ export interface AgentState {
 export type AgentEvent =
   | { type: "asked"; question: string }
   | { type: "answered"; question: string; answer: string; outcome: Outcome }
-  | { type: "failed"; question: string; code: FailureCode }
+  | { type: "failed"; question: string; code: OwnKeyFailureCode }
   | { type: "cancelled" }
   | { type: "tour_ended" }
   | { type: "undone" };

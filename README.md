@@ -36,10 +36,11 @@ sayfa ← doğrulanmış eylem + düz metin cevap ─────────┘
 ```
 
 - **Araçlar tek dosyada:** `src/agent/tools.ts`. Modele giden şema da, sunucudaki ve tarayıcıdaki doğrulama da buradan çıkar. Listede olmayan araç ya da slug çalışmaz.
-- **Bilgi tek kaynaktan:** `server/knowledge.ts`, modelin bildiklerini `src/data` içindeki MAS verisinden üretir.
-- **Döngü:** `server/agentLoop.ts`. En çok 4 model çağrısı, bir cevapta en çok bir yer değişikliği.
-- **Sağlayıcı:** `server/gemini.ts`. Başka modele geçmek `server/model.ts` arayüzünü uygulayan ikinci bir dosya demek.
+- **Bilgi tek kaynaktan:** `src/agent/engine/knowledge.ts`, modelin bildiklerini `src/data` içindeki MAS verisinden üretir.
+- **Döngü:** `src/agent/engine/agentLoop.ts`. En çok 4 model çağrısı, bir cevapta en çok bir yer değişikliği.
+- **Sağlayıcı:** `src/agent/engine/gemini.ts`. Başka modele geçmek `src/agent/engine/model.ts` arayüzünü uygulayan ikinci bir dosya demek.
 - **Sınırlar:** IP başına dakikada 8 istek (Netlify kenarında), ziyaretçi başına günde 20, toplam günde 100 soru (Netlify Blobs'ta sayaç). Sayaca ulaşılamazsa modele gidilmez.
+- **Kendi anahtarıyla kullanan ziyaretçi:** aynı döngü tarayıcıda çalışır (`src/agent/askWithOwnKey.ts`) ve doğrudan Google'a gider. Anahtar bu sitenin sunucusuna gelmez, yalnız bellekte durur, sayfa yenilenince silinir. Bu yolda günlük sınır yoktur; adım, süre ve araç doğrulaması aynıdır.
 - **Hazır sorular** modele gitmez; anahtar ya da kota olmasa da çalışır.
 
 | Ortam değişkeni | |
@@ -54,12 +55,13 @@ Anahtar yalnız fonksiyonda okunur; `npm run build`, tarayıcıya giden dosyalar
 
 ```
 src/
-├── agent/           Asistan: araçlar, sözleşme, durum, site eylemleri, arayüz
+├── agent/           Asistan: araçlar, sözleşme, durum, site eylemleri, arayüz;
+│                    engine/ altında bilgi, döngü ve sağlayıcı
 ├── components/      Hero, About, Projects, AiProjects, ProjectDetail, ModeSwitcher...
 ├── context/         Görünüm modu (vizyon / bento / zen)
 ├── data/            Profil, hakkımda, proje ve görsel verileri (tipli)
 └── assets/          Profil fotoğrafları ve hero metinleri
-server/              Asistanın sunucu tarafı: bilgi, döngü, sağlayıcı, sınırlar
+server/              Asistanın sunucu tarafı: istek denetimi ve sınırlar
 netlify/functions/   Fonksiyon girişi
 tests/               Araç doğrulama, döngü, sınırlar, bilgi türetme
 public/projects/     Proje ekran görüntüleri (WebP)
