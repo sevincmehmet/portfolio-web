@@ -6,13 +6,12 @@ import {
   type ComponentType,
 } from "react";
 import { flushSync } from "react-dom";
-import { matchPath, useLocation } from "react-router-dom";
 import { useView } from "../../context/useView";
 import type { ViewMode } from "../../context/viewContextBase";
 import { useHideOnScrollDown } from "../../hooks/useHideOnScrollDown";
 import { PointerIcon } from "./icons";
 
-// İlk JS'te yalnız bu düğme var; panel ve agent kodu niyet görülünce iner.
+// Önce yalnız bu düğme iner; panel ve agent kodu niyet görülünce.
 const importPanel = () => import("./AgentPanel");
 const AgentPanel = lazy<ComponentType<{ onClose: () => void }>>(() =>
   importPanel()
@@ -30,7 +29,7 @@ const launcherStyle: Record<ViewMode, string> = {
   zen: "bg-[#0A0A0F]/90 border-b border-white/25 text-white/75 font-light tracking-wide hover:text-white hover:border-amber-400/70",
 };
 
-const Launcher = () => {
+export const AgentDock = () => {
   const { viewMode } = useView();
   const scrolledAway = useHideOnScrollDown();
   const [open, setOpen] = useState(false);
@@ -66,7 +65,10 @@ const Launcher = () => {
         setFocused(event.currentTarget.matches(":focus-visible"));
         preload();
       }}
-      onBlur={() => setFocused(false)}
+      onBlur={(event) => {
+        // Safari basılan düğmeden odağı alır; o an gizlersek tıklama boşa gider
+        if (!event.currentTarget.matches(":hover")) setFocused(false);
+      }}
       inert={hidden}
       className={`fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:right-6 md:bottom-28 lg:bottom-8 z-[997] flex items-center gap-2.5 h-12 px-4 text-sm transition-[opacity,translate,border-color,color] duration-300 ${launcherStyle[viewMode]} ${hidden ? "opacity-0 translate-y-4" : ""}`}
     >
@@ -76,12 +78,4 @@ const Launcher = () => {
       Bana sor
     </button>
   );
-};
-
-/** Yalnız /mas ve /mas/proje/*: diğer sayfalarda hiçbir şey çizilmez, inmez */
-export const AgentDock = () => {
-  const { pathname } = useLocation();
-  const isMasPage =
-    matchPath("/mas", pathname) ?? matchPath("/mas/proje/:slug", pathname);
-  return isMasPage ? <Launcher /> : null;
 };

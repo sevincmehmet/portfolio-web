@@ -45,7 +45,7 @@ export const Composer = ({
         onChange={(event) => setDraft(event.target.value)}
         maxLength={MAX_QUESTION_LENGTH}
         aria-label="Mehmet Ali'nin işleri hakkında soru"
-        placeholder="Projeler, deneyim, teknolojiler…"
+        placeholder="Bir soru yazın"
         autoComplete="off"
         enterKeyHint="send"
         // 16px: iOS daha küçük yazıda odaklanınca sayfayı büyütür

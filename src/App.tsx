@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -23,7 +23,6 @@ import { LiveProjects } from "./components/LiveProjects";
 import { Experience } from "./components/Experience";
 import { ArchiveProjects } from "./components/ArchiveProjects";
 import { MobileTabBar } from "./components/MobileTabBar";
-import { AgentDock } from "./agent/ui/AgentDock";
 import { ViewProvider } from "./context/ViewContext";
 import { useView } from "./context/useView";
 
@@ -32,6 +31,14 @@ const ProjectDetail = lazy(() =>
   import("./components/ProjectDetail").then((m) => ({
     default: m.ProjectDetail,
   })),
+);
+
+// Asistan yalnız MAS sayfalarında: diğer sayfalar kodunu indirmez.
+// Parça inemezse (ör. yeni yayından sonra eski sekme) site asistansız sürer
+const AgentDock = lazy<ComponentType>(() =>
+  import("./agent/ui/AgentDock")
+    .then((m) => ({ default: m.AgentDock }))
+    .catch(() => ({ default: () => null })),
 );
 
 import twinPic from "./assets/twins.jpg";
@@ -377,6 +384,18 @@ const PortfolioLayout = () => {
   );
 };
 
+const MasAgent = () => {
+  const { pathname } = useLocation();
+  const isMasPage =
+    matchPath("/mas", pathname) ?? matchPath("/mas/proje/:slug", pathname);
+  if (!isMasPage) return null;
+  return (
+    <Suspense fallback={null}>
+      <AgentDock />
+    </Suspense>
+  );
+};
+
 // --- ANA UYGULAMA ---
 function App() {
   return (
@@ -402,7 +421,7 @@ function App() {
             />
           </Routes>
           {/* Sayfaların kardeşi: kendi durumu değişince hiçbir bölüm yeniden çizilmez */}
-          <AgentDock />
+          <MasAgent />
         </MotionConfig>
       </ViewProvider>
     </Router>

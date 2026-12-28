@@ -10,6 +10,7 @@
 - **Profil bazlı yönlendirme:** `/:profileId` ve `/:profileId/proje/:slug`. Her profilin içeriği tipli veri dosyalarından geliyor (`src/data/`), bileşenler profile göre veri alıyor.
 - **Proje detay sayfaları:** Ekran görüntüsü galerisi, özellikler, teknolojiler ve bağlantılar. Projeler "Yapay zeka ile geliştirildi" ya da "Elle + AI" olarak etiketleniyor.
 - **"Yapay Zeka ile Geliştirilenler" bölümü:** Claude Code ile nasıl çalıştığımı (planla → parçala → ajanlara yazdır → test et) ve bu süreçte geliştirdiğim projeleri anlatıyor.
+- **Siteyi kullanan asistan (yalnız `/mas`):** "Bana sor" alanı soruyu cevaplar ve sayfada iş yapar: bölüme gider, proje açar, görünümü değiştirir, kısa tur attırır. Model araç seçer, kod doğrular; ayrıntı aşağıda.
 - **Performans:** Animasyonlar GPU dostu (blur filtreleri kaldırıldı), arka plan ışıkları sadece masaüstünde, görseller WebP.
 
 ## Teknolojiler
@@ -21,15 +22,44 @@ React 19 · TypeScript · Vite · Tailwind CSS 4 · framer-motion · React Route
 ```bash
 npm install
 npm run dev
+npm run dev:asistan   # asistan sahte modelle: anahtar istemez, ağa çıkmaz
+npm test              # Node'un kendi test aracı (Node 22.18+)
 ```
+
+## Asistan
+
+```
+soru → /api/asistan (Netlify Function) → sınırlar → agent döngüsü ⇄ Gemini
+                                                     │ her araç çağrısı kodda doğrulanır
+sayfa ← doğrulanmış eylem + düz metin cevap ─────────┘
+```
+
+- **Araçlar tek dosyada:** `src/agent/tools.ts`. Modele giden şema da, sunucudaki ve tarayıcıdaki doğrulama da buradan çıkar. Listede olmayan araç ya da slug çalışmaz.
+- **Bilgi tek kaynaktan:** `server/knowledge.ts`, modelin bildiklerini `src/data` içindeki MAS verisinden üretir.
+- **Döngü:** `server/agentLoop.ts`. En çok 4 model çağrısı, bir cevapta en çok bir yer değişikliği.
+- **Sağlayıcı:** `server/gemini.ts`. Başka modele geçmek `server/model.ts` arayüzünü uygulayan ikinci bir dosya demek.
+- **Sınırlar:** IP başına dakikada 8 istek (Netlify kenarında), ziyaretçi başına günde 20, toplam günde 100 soru (Netlify Blobs'ta sayaç). Sayaca ulaşılamazsa modele gidilmez.
+- **Hazır sorular** modele gitmez; anahtar ya da kota olmasa da çalışır.
+
+| Ortam değişkeni | |
+| --- | --- |
+| `ASISTAN_GEMINI_KEY` | Yoksa serbest soru kapalıdır, site aynen çalışır |
+| `ASISTAN_MODEL` | Varsayılan `gemini-3.5-flash-lite` |
+| `ASISTAN_GUNLUK_SINIR` | Varsayılan `100` |
+
+Anahtar yalnız fonksiyonda okunur; `npm run build`, tarayıcıya giden dosyalarda anahtar ya da sunucu kodu bulursa durur (`scripts/secretScan.ts`).
 
 ## Yapı
 
 ```
 src/
+├── agent/           Asistan: araçlar, sözleşme, durum, site eylemleri, arayüz
 ├── components/      Hero, About, Projects, AiProjects, ProjectDetail, ModeSwitcher...
 ├── context/         Görünüm modu (vizyon / bento / zen)
 ├── data/            Profil, hakkımda, proje ve görsel verileri (tipli)
 └── assets/          Profil fotoğrafları ve hero metinleri
+server/              Asistanın sunucu tarafı: bilgi, döngü, sağlayıcı, sınırlar
+netlify/functions/   Fonksiyon girişi
+tests/               Araç doğrulama, döngü, sınırlar, bilgi türetme
 public/projects/     Proje ekran görüntüleri (WebP)
 ```
