@@ -37,7 +37,7 @@ sayfa ← doğrulanmış eylem + düz metin cevap ─────────┘
 
 - **Araçlar tek dosyada:** `src/agent/tools.ts`. Modele giden şema da, sunucudaki ve tarayıcıdaki doğrulama da buradan çıkar. Listede olmayan araç ya da slug çalışmaz.
 - **Bilgi tek kaynaktan:** `src/agent/engine/knowledge.ts`, modelin bildiklerini `src/data` içindeki MAS verisinden üretir.
-- **Döngü:** `src/agent/engine/agentLoop.ts`. En çok 4 model çağrısı, bir cevapta en çok bir yer değişikliği.
+- **Döngü:** `src/agent/engine/agentLoop.ts`. Cevap araç çağrısıyla aynı turda gelir; ikinci tur yalnız ret varsa ya da cevap yoksa yapılır (en çok 4 tur). 2,5 saniyede dönmeyen isteğin yanına bir yedek açılır, önce biten kazanır. Ayrıca bir cevapta en çok bir yer değişikliği.
 - **Sağlayıcı:** `src/agent/engine/gemini.ts`. Başka modele geçmek `src/agent/engine/model.ts` arayüzünü uygulayan ikinci bir dosya demek.
 - **Sınırlar:** IP başına dakikada 8 istek (Netlify kenarında), ziyaretçi başına günde 20, toplam günde 100 soru (Netlify Blobs'ta sayaç). Sayaca ulaşılamazsa modele gidilmez.
 - **Kendi anahtarıyla kullanan ziyaretçi:** aynı döngü tarayıcıda çalışır (`src/agent/askWithOwnKey.ts`) ve doğrudan Google'a gider. Anahtar bu sitenin sunucusuna gelmez, yalnız bellekte durur, sayfa yenilenince silinir. Bu yolda günlük sınır yoktur; adım, süre ve araç doğrulaması aynıdır.

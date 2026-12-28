@@ -13,34 +13,51 @@ import {
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const MAX_OUTPUT_TOKENS = 600;
-// Çağrılar genelde 1-5 sn sürüyor ama arada biri takılıp kalıyor. Takılanı
-// beklemek yerine bir kez yeniden denemek çoğu zaman daha çabuk biter.
-const FIRST_TRY_MS = 6_000;
+// Aynı büyüklükte çağrılar 1 sn de sürüyor 6 sn de: gecikme işten değil sıradan.
+const BACKUP_AFTER_MS = 2_500;
 
 interface GeminiOptions {
   apiKey: string;
   model?: string;
   fetch?: typeof fetch;
-  firstTryMs?: number;
+  backupAfterMs?: number;
 }
 
 // Google geçersiz anahtara 401 değil 400 dönüyor; ayıran şey gövdesi
 const isKeyError = (status: number, body: string) =>
   status === 401 || status === 403 || /API[ _]key/i.test(body);
 
-/** İstek takılırsa ya da sunucu 5xx dönerse bir kez daha dener */
-const withRetry = async <T>(
+/**
+ * İlk istek gecikirse ya da sunucu 5xx dönerse yanına bir ikincisini açar ve
+ * önce biten kazanır. Gecikeni iptal edip baştan başlamak, bitmek üzere olan
+ * bir cevabı çöpe atardı.
+ */
+const withBackup = async <T>(
   attempt: (signal: AbortSignal) => Promise<T>,
   signal: AbortSignal,
-  firstTryMs: number,
+  backupAfterMs: number,
 ): Promise<T> => {
+  const finished = new AbortController();
+  const run = () => attempt(AbortSignal.any([signal, finished.signal]));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const first = run();
+  const slow = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, backupAfterMs);
+  });
+  const backup = Promise.race([first, slow])
+    .catch((error: unknown) => {
+      if (signal.aborted || error instanceof ModelRefusal) throw error;
+    })
+    .then((result) => result ?? run());
+
   try {
-    return await attempt(
-      AbortSignal.any([signal, AbortSignal.timeout(firstTryMs)]),
-    );
+    return await Promise.any([first, backup]);
   } catch (error) {
-    if (signal.aborted || error instanceof ModelRefusal) throw error;
-    return attempt(signal);
+    throw error instanceof AggregateError ? error.errors.at(-1) : error;
+  } finally {
+    clearTimeout(timer);
+    finished.abort();
   }
 };
 
@@ -81,7 +98,7 @@ export const geminiSessions =
     apiKey,
     model = DEFAULT_MODEL,
     fetch: send = fetch,
-    firstTryMs = FIRST_TRY_MS,
+    backupAfterMs = BACKUP_AFTER_MS,
   }: GeminiOptions): StartSession =>
   ({ system, message, tools }) => {
     // store: false iken geçmişi biz taşırız; modelin adımları imzalı
@@ -123,7 +140,7 @@ export const geminiSessions =
     return {
       async next(results, signal) {
         history.push(...results.map(resultStep));
-        const body = await withRetry(request, signal, firstTryMs);
+        const body = await withBackup(request, signal, backupAfterMs);
         if (!isRecord(body) || !Array.isArray(body.steps))
           throw new Error("Gemini: beklenmeyen cevap biçimi");
         const steps = body.steps

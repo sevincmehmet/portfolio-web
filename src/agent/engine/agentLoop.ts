@@ -5,8 +5,10 @@ import {
   type AgentRequest,
 } from "../protocol.ts";
 import {
+  isRecord,
   movesVisitor,
   parseAction,
+  REPLY_PARAM,
   toolDeclarations,
   type AgentAction,
 } from "../tools.ts";
@@ -18,19 +20,42 @@ export const MAX_STEPS = 4;
 /** Tek turda işlenen araç çağrısı; fazlası okunmadan reddedilir */
 const MAX_CALLS_PER_STEP = 4;
 
-const FALLBACK_ANSWER = "Sayfada gösterdim; başka bir şey sorabilirsiniz.";
+const looksEnglish = (question: string) =>
+  !/[çğıöşü]/i.test(question) &&
+  /\b(the|is|are|how|what|show|can|does|has|he|his|to|me)\b/i.test(question);
 
-const review = (call: ToolCall, accepted: AgentAction[]): string => {
+const shownText = (question: string) =>
+  looksEnglish(question) ? "Here it is." : "Buyurun, sayfada gösterdim.";
+
+interface Review {
+  accepted: boolean;
+  text: string;
+}
+
+const reject = (reason: string): Review => ({
+  accepted: false,
+  text: `Reddedildi: ${reason}`,
+});
+
+const review = (call: ToolCall, actions: AgentAction[]): Review => {
   const parsed = parseAction(call.name, call.args);
-  if (!parsed.ok) return `Reddedildi: ${parsed.reason}`;
+  if (!parsed.ok) return reject(parsed.reason);
   const { action } = parsed;
-  if (accepted.length >= MAX_ACTIONS) return "Reddedildi: eylem sınırı doldu.";
-  if (accepted.some((other) => other.tool === action.tool))
-    return "Reddedildi: bu araç bu cevapta zaten kullanıldı.";
-  if (movesVisitor(action) && accepted.some(movesVisitor))
-    return "Reddedildi: ziyaretçi bu cevapta zaten bir yere götürüldü.";
-  accepted.push(action);
-  return "Kabul edildi; cevabınla birlikte ziyaretçinin ekranında uygulanacak.";
+  if (actions.length >= MAX_ACTIONS) return reject("eylem sınırı doldu.");
+  if (actions.some((other) => other.tool === action.tool))
+    return reject("bu araç bu cevapta zaten kullanıldı.");
+  if (movesVisitor(action) && actions.some(movesVisitor))
+    return reject("ziyaretçi bu cevapta zaten bir yere götürüldü.");
+  actions.push(action);
+  return {
+    accepted: true,
+    text: "Kabul edildi; cevabınla birlikte ziyaretçinin ekranında uygulanacak.",
+  };
+};
+
+const replyIn = ({ args }: ToolCall): string => {
+  const reply = isRecord(args) ? args[REPLY_PARAM] : undefined;
+  return typeof reply === "string" ? reply.trim() : "";
 };
 
 // Model bazen kuralı unutup Markdown yazar; ekranda ham işaret kalmasın
@@ -42,9 +67,10 @@ const plain = (text: string) => {
 };
 
 /**
- * Agent döngüsü: model araç ister, kod doğrular, sonucu modele döner; model
- * araç istemeyi bırakınca biter. Araçlar burada çalışmaz, yalnız onaylanır:
- * etkileri ziyaretçinin sayfasında olduğu için uygulayan taraf istemcidir.
+ * Agent döngüsü: model araç ister, kod doğrular. Cevap çağrıyla birlikte
+ * geldiyse ve hepsi kabul edildiyse iş biter; ret varsa ya da cevap yoksa sonuç
+ * modele döner. Araçlar burada çalışmaz, yalnız onaylanır: etkileri
+ * ziyaretçinin sayfasında olduğu için uygulayan taraf istemcidir.
  */
 export const runAgent = async (
   request: AgentRequest,
@@ -56,24 +82,34 @@ export const runAgent = async (
     message: visitorMessage(request),
     tools: toolDeclarations(),
   });
-  const accepted: AgentAction[] = [];
+  const actions: AgentAction[] = [];
   let results: ToolResult[] = [];
   let answer = "";
 
   for (let step = 0; step < MAX_STEPS; step++) {
     const turn = await session.next(results, signal);
-    if (turn.text) answer = turn.text;
-    if (turn.toolCalls.length === 0) break;
+    const reviews = turn.toolCalls.map((call, index) =>
+      index < MAX_CALLS_PER_STEP
+        ? review(call, actions)
+        : reject("tek seferde çok fazla araç."),
+    );
+    // Reddedilen çağrının cevabı, olmamış bir işi olmuş gibi anlatır
+    const replies = turn.toolCalls
+      .filter((_, index) => reviews[index].accepted)
+      .map(replyIn);
+    answer = turn.text || replies.find(Boolean) || answer;
+
+    const allAccepted = reviews.every((r) => r.accepted);
+    const needsWords = !answer && (!actions.length || actions.some(movesVisitor));
+    if (allAccepted && !needsWords) break;
     results = turn.toolCalls.map((call, index) => ({
       call,
-      text:
-        index < MAX_CALLS_PER_STEP
-          ? review(call, accepted)
-          : "Reddedildi: tek seferde çok fazla araç.",
+      text: reviews[index].text,
     }));
+    if (results.length === 0) break;
   }
 
   answer = plain(answer);
-  if (!answer && accepted.length === 0) throw new Error("Model cevap vermedi");
-  return { ok: true, answer: answer || FALLBACK_ANSWER, actions: accepted };
+  if (!answer && actions.length === 0) throw new Error("Model cevap vermedi");
+  return { ok: true, answer: answer || shownText(request.question), actions };
 };

@@ -107,7 +107,7 @@ test("ikna edilmiş model bile yalnız zararsız eylem yaptırabilir", async () 
   ]);
 });
 
-test("takılan ve 5xx dönen çağrı bir kez yeniden denenir, ret denenmez", async () => {
+test("geciken ve 5xx dönen çağrının yanına bir yedek açılır, rette açılmaz", async () => {
   const attempts = async (first: typeof fetch) => {
     let count = 0;
     const answer = fakeGemini();
@@ -115,7 +115,7 @@ test("takılan ve 5xx dönen çağrı bir kez yeniden denenir, ret denenmez", as
       request("merhaba"),
       geminiSessions({
         apiKey: "sahte",
-        firstTryMs: 20,
+        backupAfterMs: 20,
         fetch: (url, init) => (++count === 1 ? first(url, init) : answer(url, init)),
       }),
       new AbortController().signal,
@@ -135,6 +135,50 @@ test("takılan ve 5xx dönen çağrı bir kez yeniden denenir, ret denenmez", as
     await attempts(async () => new Response("", { status: 429 })),
     { count: 1, ok: false },
   );
+});
+
+test("cevap çağrıyla gelir ve hepsi kabul edilirse ikinci tur yapılmaz", async () => {
+  const { seen, startSession } = scripted([
+    {
+      text: "",
+      toolCalls: [call("open_project", { slug: "pano", reply: "Pano şu işe yarıyor." })],
+    },
+  ]);
+  const reply = await run(startSession);
+  assert.equal(seen.length, 1);
+  assert.deepEqual(reply, {
+    ok: true,
+    answer: "Pano şu işe yarıyor.",
+    actions: [{ tool: "open_project", args: { slug: "pano" } }],
+  });
+});
+
+test("reddedilen çağrının cevabı gösterilmez, ikinci tur yapılır", async () => {
+  const { seen, startSession } = scripted([
+    { text: "", toolCalls: [call("open_project", { slug: "yok", reply: "Projeyi açtım." })] },
+    { text: "Öyle bir proje sitede yok.", toolCalls: [] },
+  ]);
+  const reply = await run(startSession);
+  assert.equal(seen.length, 2);
+  assert.ok(reply.ok);
+  assert.equal(reply.answer, "Öyle bir proje sitede yok.");
+  assert.deepEqual(reply.actions, []);
+});
+
+test("cevapsız görünüm ve iletişim eyleminde soru dilinde hazır cümle", async () => {
+  const silent = { text: "", toolCalls: [call("show_contact", {})] };
+  const ask = async (question: string) => {
+    const { seen, startSession } = scripted([silent]);
+    const reply = await runAgent(
+      request(question),
+      startSession,
+      new AbortController().signal,
+    );
+    assert.equal(seen.length, 1);
+    return reply.ok && reply.answer;
+  };
+  assert.match(String(await ask("Nasıl ulaşırım?")), /Buyurun/);
+  assert.match(String(await ask("How can I reach him?")), /Here/);
 });
 
 test("boş cevap hatadır; uzun cevap kısaltılır, işaretleme temizlenir", async () => {

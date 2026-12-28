@@ -160,12 +160,26 @@ const paramSchema = (param: Param) =>
         description: param.description,
       };
 
+/**
+ * Model cevabını araç çağrısının içinde yazar; böylece cevap için ikinci bir
+ * model turu gerekmez. Eylemin parçası değildir, doğrulamada düşer.
+ */
+export const REPLY_PARAM = "reply";
+const replySchema = {
+  type: "string",
+  description:
+    "Ziyaretçiye gösterilecek cevabın tamamı, sorunun dilinde, 1-3 kısa cümle. Soruyu cevaplar; eylemi anlatmaz.",
+} as const;
+
 export interface ToolDeclaration {
   name: string;
   description: string;
   parameters: {
     type: "object";
-    properties: Record<string, ReturnType<typeof paramSchema>>;
+    properties: Record<
+      string,
+      ReturnType<typeof paramSchema> | typeof replySchema
+    >;
     required: string[];
   };
 }
@@ -177,12 +191,15 @@ export const toolDeclarations = (): ToolDeclaration[] =>
     description: spec.description,
     parameters: {
       type: "object",
-      properties: Object.fromEntries(
-        Object.entries(spec.params).map(([key, param]) => [
-          key,
-          paramSchema(param),
-        ]),
-      ),
-      required: Object.keys(spec.params),
+      properties: {
+        ...Object.fromEntries(
+          Object.entries(spec.params).map(([key, param]) => [
+            key,
+            paramSchema(param),
+          ]),
+        ),
+        [REPLY_PARAM]: replySchema,
+      },
+      required: [...Object.keys(spec.params), REPLY_PARAM],
     },
   }));
