@@ -34,8 +34,8 @@ export const experienceData: Partial<Record<ProfileId, ExperienceEntry[]>> = {
     {
       company: "Jollin",
       role: "Product Engineer",
-      // web-app ilk commit Ocak 2026
-      period: "Ocak 2026 – Halen",
+      // Başlangıç LinkedIn ile aynı; web-app deposunda ilk commit Ocak 2026
+      period: "Temmuz 2026 – Halen",
       type: "Ekip projesi · devam ediyor",
       link: "https://jollin.com.tr/",
       summary:
