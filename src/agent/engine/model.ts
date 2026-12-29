@@ -1,5 +1,3 @@
-import type { ToolDeclaration } from "../tools.ts";
-
 // Döngünün sağlayıcıdan beklediği en küçük arayüz. Başka bir modele geçmek,
 // bunu uygulayan ikinci bir dosya yazmak demek; döngü değişmez.
 
@@ -25,10 +23,21 @@ export interface ModelSession {
   next(results: ToolResult[], signal: AbortSignal): Promise<ModelTurn>;
 }
 
+/** Modele gösterilen araç; parametreler JSON Schema */
+export interface ToolSchema {
+  name: string;
+  description: string;
+  parameters: object;
+}
+
 export interface SessionInput {
   system: string;
   message: string;
-  tools: ToolDeclaration[];
+  tools: ToolSchema[];
+  /** Model düz metinle geçiştiremez, bir araç çağırmak zorunda */
+  mustCallTool?: boolean;
+  maxOutputTokens?: number;
+  backupAfterMs?: number;
 }
 
 export type StartSession = (input: SessionInput) => ModelSession;

@@ -96,6 +96,17 @@ const scenarios: [RegExp, Scenario][] = [
   ],
 ];
 
+const jobMatch = {
+  matches: [
+    { text: "React: Detaysoft'ta kurumsal panellerin arayüzünü geliştirdi.", source: "personel-yonetim-sistemi" },
+    { text: "Uydurma kaynaklı satır görünmemeli.", source: "gizli-proje" },
+    { text: "Yüzde 95 uyumlu.", source: "jollin" },
+  ],
+  missing: ["GraphQL"],
+  questions: ["GraphQL ile çalıştınız mı?"],
+  fit: "uyuyor",
+};
+
 const DEFAULT: Scenario = {
   first: [
     say("Mehmet Ali dört yıldır React, Next.js ve TypeScript ile ürün geliştiriyor; şu an Jollin'de çalışıyor."),
@@ -126,6 +137,8 @@ export const fakeGemini =
     if (/429/.test(question)) return new Response("{}", { status: 429 });
     if (/bozuk/i.test(question)) return new Response("<html>bozuk");
     await wait(/yavaş/i.test(question) ? 60_000 : latencyMs, init?.signal);
+
+    if (message.includes("<ilan>")) return reply([call("report_match", jobMatch)]);
 
     const scenario =
       scenarios.find(([pattern]) => pattern.test(question))?.[1] ?? DEFAULT;

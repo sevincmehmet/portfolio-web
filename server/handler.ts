@@ -4,11 +4,12 @@ import {
   type AgentReply,
   type FailureCode,
 } from "../src/agent/protocol.ts";
-import { runAgent } from "../src/agent/engine/agentLoop.ts";
+import { answerRequest } from "../src/agent/engine/answer.ts";
 import { ModelRefusal, type StartSession } from "../src/agent/engine/model.ts";
 import type { Admission } from "./usageLimit.ts";
 
-const MAX_BODY_LENGTH = 6_000;
+// En uzun ilan ve JSON'un ekledikleri (satır sonu, tırnak kaçışları)
+const MAX_BODY_LENGTH = 9_000;
 const TIME_BUDGET_MS = 20_000;
 
 const statusOf: Record<FailureCode, number> = {
@@ -68,7 +69,7 @@ export const createHandler =
     try {
       const admission = await admit(ip);
       if (admission !== "ok") return respond(failure("quota"));
-      return respond(await runAgent(agentRequest, startSession, signal));
+      return respond(await answerRequest(agentRequest, startSession, signal));
     } catch (error) {
       if (signal.aborted) return respond(failure("timeout"));
       if (error instanceof ModelRefusal && error.reason === "quota")

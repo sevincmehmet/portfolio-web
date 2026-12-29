@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { ViewMode } from "../../context/viewContextBase";
-import { stopDuration, type TourStop } from "../tour";
+import { stopDuration, type TourStop, type TourTarget } from "../tour";
 import { agentTheme } from "./agentTheme";
 
 const SCROLL_KEYS = new Set([
@@ -20,7 +20,7 @@ const isInside = (target: EventTarget | null, selector: string) =>
 interface TourBarProps {
   stops: TourStop[];
   view: ViewMode;
-  goTo: (stop: TourStop) => void;
+  goTo: (target: TourTarget) => void;
   onEnd: () => void;
 }
 
@@ -32,7 +32,7 @@ export const TourBar = ({ stops, view, goTo, onEnd }: TourBarProps) => {
   const theme = agentTheme[view];
 
   const advance = () => (isLast ? onEnd() : setIndex(index + 1));
-  const visit = useEffectEvent(() => goTo(stops[index]));
+  const visit = useEffectEvent(() => goTo(stops[index].target));
   const onTimeout = useEffectEvent(advance);
   const stop = useEffectEvent(onEnd);
 

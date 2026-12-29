@@ -119,6 +119,7 @@ test("kendi anahtarı: aynı döngü, hatalar anlaşılır kodlara düşer", asy
     history: [],
     view: "bento" as const,
     openProject: null,
+    jobPosting: null,
   };
   const ask = (fetch: typeof globalThis.fetch) =>
     askWithOwnKey(request, {

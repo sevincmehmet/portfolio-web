@@ -1,4 +1,4 @@
-import { runAgent } from "./engine/agentLoop.ts";
+import { answerRequest } from "./engine/answer.ts";
 import { geminiSessions } from "./engine/gemini.ts";
 import { ModelRefusal } from "./engine/model.ts";
 import {
@@ -26,7 +26,7 @@ export const askWithOwnKey = async (
 ): Promise<AgentReply<OwnKeyFailureCode>> => {
   const timeout = AbortSignal.timeout(TIME_BUDGET_MS);
   try {
-    return await runAgent(
+    return await answerRequest(
       request,
       geminiSessions({ apiKey, fetch }),
       AbortSignal.any([signal, timeout]),

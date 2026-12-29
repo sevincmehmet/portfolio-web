@@ -6,7 +6,7 @@ import { getProject } from "../data/projectsData.ts";
 import { layoutSettled } from "./layoutSettled.ts";
 import { sectionFor, type SectionId } from "./sections.ts";
 import type { AgentAction } from "./tools.ts";
-import { sectionTour, type TourStop } from "./tour.ts";
+import { sectionTour, type TourStop, type TourTarget } from "./tour.ts";
 
 const HOME = "/mas";
 /** Sayfa değişince düzenin oturması için yeterli sessizlik */
@@ -95,8 +95,8 @@ export const useSiteActions = () => {
     [navigate, settleThen],
   );
 
-  const goToStop = useCallback(
-    ({ target }: TourStop) => {
+  const goTo = useCallback(
+    (target: TourTarget) => {
       if (target.kind === "section") return goToSection(target.id);
       latestMove.current++;
       if (target.kind === "project") navigate(`${HOME}/proje/${target.slug}`);
@@ -191,7 +191,7 @@ export const useSiteActions = () => {
   );
 
   return useMemo(
-    () => ({ perform, goBack, goToStop }),
-    [perform, goBack, goToStop],
+    () => ({ perform, goBack, goTo }),
+    [perform, goBack, goTo],
   );
 };

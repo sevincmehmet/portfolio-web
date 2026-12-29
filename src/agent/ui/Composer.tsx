@@ -10,6 +10,8 @@ interface ComposerProps {
   inputRef: Ref<HTMLInputElement>;
   onAsk: (question: string) => void;
   onCancel: () => void;
+  /** Soru alanına sığmayan yapıştırma büyük ihtimalle ilandır */
+  onLongPaste: (text: string) => void;
 }
 
 // Taslak metin burada kalır: her tuşta yalnız bu bileşen çizilir
@@ -19,6 +21,7 @@ export const Composer = ({
   inputRef,
   onAsk,
   onCancel,
+  onLongPaste,
 }: ComposerProps) => {
   const [draft, setDraft] = useState("");
   const theme = agentTheme[view];
@@ -43,6 +46,12 @@ export const Composer = ({
         ref={inputRef}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
+        onPaste={(event) => {
+          const pasted = event.clipboardData.getData("text");
+          if (pasted.length <= MAX_QUESTION_LENGTH) return;
+          event.preventDefault();
+          onLongPaste(pasted);
+        }}
         maxLength={MAX_QUESTION_LENGTH}
         aria-label="Mehmet Ali'nin işleri hakkında soru"
         placeholder="Bir soru yazın"

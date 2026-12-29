@@ -1,4 +1,5 @@
 import type { ViewMode } from "../context/viewContextBase.ts";
+import { jobHeadline, parseJobReport, type JobReport } from "./jobReport.ts";
 import {
   isRecord,
   parseAction,
@@ -12,6 +13,8 @@ import {
 
 export const AGENT_ENDPOINT = "/api/asistan";
 export const MAX_QUESTION_LENGTH = 300;
+/** Uzunca bir ilanın görev ve nitelikler kısmı rahat sığar */
+export const MAX_JOB_LENGTH = 6_000;
 export const MAX_ANSWER_LENGTH = 700;
 export const MAX_HISTORY = 3;
 export const MAX_ACTIONS = 3;
@@ -27,6 +30,8 @@ export interface AgentRequest {
   /** "Bu proje" gibi sorular için ziyaretçinin baktığı yer */
   view: ViewMode;
   openProject: string | null;
+  /** Doluysa soru değil, bu ilanın sitedeki işlerle karşılaştırması istenir */
+  jobPosting: string | null;
 }
 
 export const failureCodes = [
@@ -43,7 +48,7 @@ export type FailureCode = (typeof failureCodes)[number];
 export type OwnKeyFailureCode = FailureCode | "bad_key" | "own_quota";
 
 export type AgentReply<Code = FailureCode> =
-  | { ok: true; answer: string; actions: AgentAction[] }
+  | { ok: true; answer: string; actions: AgentAction[]; job?: JobReport }
   | { ok: false; code: Code };
 
 export const failure = <Code extends OwnKeyFailureCode>(
@@ -73,6 +78,9 @@ export const parseRequest = (body: unknown): AgentRequest | null => {
   const question = text(body.question, MAX_QUESTION_LENGTH);
   const view = oneOfOrNull(viewModes, body.view);
   if (!question || !view) return null;
+  // Sığmayan ilan sessizce kesilmez: eksik metinle verilen karar yanlış olur
+  const jobPosting = text(body.jobPosting, MAX_JOB_LENGTH);
+  if (body.jobPosting != null && !jobPosting) return null;
   const history = Array.isArray(body.history) ? body.history : [];
   return {
     question,
@@ -82,6 +90,7 @@ export const parseRequest = (body: unknown): AgentRequest | null => {
       .map(parseTurn)
       .filter((turn) => turn !== null),
     openProject: oneOfOrNull(projectSlugs, body.openProject),
+    jobPosting,
   };
 };
 
@@ -89,6 +98,12 @@ export const parseReply = (body: unknown): AgentReply => {
   if (!isRecord(body)) return failure("failed");
   if (body.ok !== true)
     return failure(oneOfOrNull(failureCodes, body.code) ?? "failed");
+  if (body.job !== undefined) {
+    const job = parseJobReport(body.job);
+    return job
+      ? { ok: true, answer: jobHeadline[job.fit], actions: [], job }
+      : failure("failed");
+  }
   const answer = text(body.answer, MAX_ANSWER_LENGTH);
   if (!answer || !Array.isArray(body.actions)) return failure("failed");
   const actions = body.actions

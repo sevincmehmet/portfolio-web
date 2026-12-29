@@ -1,4 +1,6 @@
+import type { JobReport } from "./jobReport.ts";
 import {
+  MAX_ANSWER_LENGTH,
   MAX_HISTORY,
   type OwnKeyFailureCode,
   type Turn,
@@ -10,11 +12,18 @@ import type { Outcome } from "./useSiteActions.ts";
 
 export type Exchange =
   | { status: "thinking"; question: string }
-  | { status: "failed"; question: string; code: OwnKeyFailureCode }
+  | {
+      status: "failed";
+      question: string;
+      code: OwnKeyFailureCode;
+      /** Yeniden denerken ziyaretçi ilanı bir daha yapıştırmasın */
+      jobPosting: string | null;
+    }
   | {
       status: "answered";
       question: string;
       answer: string;
+      job?: JobReport;
       outcome: Outcome;
       touring: boolean;
       undone: boolean;
@@ -27,13 +36,36 @@ export interface AgentState {
 
 export type AgentEvent =
   | { type: "asked"; question: string }
-  | { type: "answered"; question: string; answer: string; outcome: Outcome }
-  | { type: "failed"; question: string; code: OwnKeyFailureCode }
+  | {
+      type: "answered";
+      question: string;
+      answer: string;
+      job?: JobReport;
+      outcome: Outcome;
+    }
+  | {
+      type: "failed";
+      question: string;
+      code: OwnKeyFailureCode;
+      jobPosting: string | null;
+    }
   | { type: "cancelled" }
   | { type: "tour_ended" }
   | { type: "undone" };
 
 export const initialState: AgentState = { exchange: null, history: [] };
+
+// Sonraki "peki neyi eksik?" sorusu için: karşılaştırmanın düz metin özeti
+const historyText = (answer: string, job?: JobReport) =>
+  job
+    ? [
+        answer,
+        `Uyanlar: ${job.matches.map((match) => match.text).join(" ")}`,
+        `Sitede olmayanlar: ${job.missing.join(", ")}`,
+      ]
+        .join("\n")
+        .slice(0, MAX_ANSWER_LENGTH)
+    : answer;
 
 export const agentReducer = (
   state: AgentState,
@@ -47,13 +79,17 @@ export const agentReducer = (
         exchange: { status: "thinking", question: event.question },
       };
     case "answered": {
-      const { question, answer, outcome } = event;
+      const { question, answer, job, outcome } = event;
       return {
-        history: [...history, { question, answer }].slice(-MAX_HISTORY),
+        history: [
+          ...history,
+          { question, answer: historyText(answer, job) },
+        ].slice(-MAX_HISTORY),
         exchange: {
           status: "answered",
           question,
           answer,
+          job,
           outcome,
           touring: outcome.tour.length > 0,
           undone: false,
@@ -67,6 +103,7 @@ export const agentReducer = (
           status: "failed",
           question: event.question,
           code: event.code,
+          jobPosting: event.jobPosting,
         },
       };
     case "cancelled":

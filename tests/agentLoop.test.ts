@@ -11,6 +11,7 @@ const request = (question: string): AgentRequest => ({
   history: [],
   view: "bento",
   openProject: null,
+  jobPosting: null,
 });
 
 const askFake = (question: string) =>

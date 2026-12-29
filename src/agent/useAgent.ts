@@ -3,7 +3,7 @@ import { matchPath } from "react-router-dom";
 import { useView } from "../context/useView.ts";
 import { askAgent } from "./agentClient.ts";
 import { agentReducer, initialState } from "./agentState.ts";
-import { presetTyped, type Preset } from "./presets.ts";
+import { JOB_QUESTION, presetTyped, type Preset } from "./presets.ts";
 import { failure, type AgentRequest } from "./protocol.ts";
 import { useSiteActions } from "./useSiteActions.ts";
 
@@ -12,7 +12,7 @@ const openProject = () =>
 
 // İki yol birbirine düşmez: ziyaretçinin anahtarı varsa sitenin sunucusuna,
 // yoksa Google'a hiç gidilmez.
-const send = async (
+const deliver = async (
   request: AgentRequest,
   ownKey: string | null,
   signal: AbortSignal,
@@ -33,7 +33,7 @@ interface OwnKey {
 export const useAgent = (ownKey: OwnKey) => {
   const [state, dispatch] = useReducer(agentReducer, initialState);
   const { viewMode } = useView();
-  const { perform, goBack, goToStop } = useSiteActions();
+  const { perform, goBack, goTo } = useSiteActions();
   const pending = useRef<AbortController | null>(null);
 
   // Panel kapanınca bekleyen cevap sayfayı oynatmasın
@@ -47,27 +47,48 @@ export const useAgent = (ownKey: OwnKey) => {
     dispatch({ type: "answered", question, answer, outcome });
   };
 
-  const ask = async (question: string, key = ownKey.value) => {
-    const preset = presetTyped(question);
-    if (preset) return runPreset(preset);
-
+  const send = async (
+    question: string,
+    jobPosting: string | null,
+    key = ownKey.value,
+  ) => {
     pending.current?.abort();
     const { signal } = (pending.current = new AbortController());
     dispatch({ type: "asked", question });
 
-    const reply = await send(
-      { question, history, view: viewMode, openProject: openProject() },
+    const reply = await deliver(
+      {
+        question,
+        history: jobPosting ? [] : history,
+        view: viewMode,
+        openProject: openProject(),
+        jobPosting,
+      },
       key,
       signal,
     );
     if (signal.aborted) return;
     if (!reply.ok) {
       if (reply.code === "bad_key") ownKey.onRejected();
-      dispatch({ type: "failed", question, code: reply.code });
+      dispatch({ type: "failed", question, code: reply.code, jobPosting });
       return;
     }
     const outcome = perform(reply.actions);
-    dispatch({ type: "answered", question, answer: reply.answer, outcome });
+    const { answer, job } = reply;
+    dispatch({ type: "answered", question, answer, job, outcome });
+  };
+
+  const ask = (question: string) => {
+    const preset = presetTyped(question);
+    if (preset) runPreset(preset);
+    else void send(question, null);
+  };
+
+  const compareJob = (jobPosting: string) => void send(JOB_QUESTION, jobPosting);
+
+  const retryWithKey = (key: string) => {
+    if (exchange?.status === "failed")
+      void send(exchange.question, exchange.jobPosting, key);
   };
 
   const cancel = useCallback(() => {
@@ -83,5 +104,15 @@ export const useAgent = (ownKey: OwnKey) => {
 
   const endTour = useCallback(() => dispatch({ type: "tour_ended" }), []);
 
-  return { exchange, ask, runPreset, cancel, undo, endTour, goToStop };
+  return {
+    exchange,
+    ask,
+    compareJob,
+    retryWithKey,
+    runPreset,
+    cancel,
+    undo,
+    endTour,
+    goTo,
+  };
 };

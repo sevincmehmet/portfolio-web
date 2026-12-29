@@ -6,6 +6,7 @@ import {
 } from "../../data/experienceData.ts";
 import { profiles } from "../../data/profiles.ts";
 import { projectsData, type Project } from "../../data/projectsData.ts";
+import type { SourceId } from "../sources.ts";
 
 // Modelin bildiği her şey sitenin kendi verisinden türetilir: site güncellenince
 // asistan da güncellenir. Yalnız "mas" okunur; "das" verisi buraya hiç girmez.
@@ -33,35 +34,56 @@ const projectText = (project: Project) =>
       `Bağlantılar: ${project.links.map((link) => link.label).join(", ")}`,
   ]);
 
-export const buildKnowledge = (): string => {
+type Job = NonNullable<typeof experienceData.mas>[number];
+
+const jobText = (job: Job) =>
+  lines([
+    `### ${job.company} — ${job.role}`,
+    [job.period, job.duration, job.type].filter(Boolean).join(" · "),
+    job.summary,
+    `Teknolojiler: ${job.tech.join(", ")}`,
+    ...job.items.map((item) => `- ${item.title}: ${item.desc}`),
+  ]);
+
+const profileText = () => {
   const profile = profiles.mas;
   const about = aboutData.mas;
-  const career = (experienceData.mas ?? []).map((job) =>
-    lines([
-      `### ${job.company} — ${job.role}`,
-      [job.period, job.duration, job.type].filter(Boolean).join(" · "),
-      job.summary,
-      `Teknolojiler: ${job.tech.join(", ")}`,
-      ...job.items.map((item) => `- ${item.title}: ${item.desc}`),
-    ]),
-  );
+  return lines([
+    `${profile.fullName}, ${profile.role}`,
+    profile.tagline,
+    profile.location && `Konum ve çalışma tercihi: ${profile.location}`,
+    profile.now && `Şu an: ${profile.now.text}`,
+    about.vizyon.description,
+    about.vizyon.stats.map((s) => `${s.label}: ${s.value}`).join("; "),
+    `Eğitim: ${educationLine}`,
+    `Gönüllülük: ${volunteeringLine.mas}`,
+    `${about.bento.uiux.title}: ${about.bento.uiux.desc}`,
+  ]);
+};
 
-  return [
+export const buildKnowledge = (): string =>
+  [
     "## Profil",
-    lines([
-      `${profile.fullName}, ${profile.role}`,
-      profile.tagline,
-      profile.location && `Konum ve çalışma tercihi: ${profile.location}`,
-      profile.now && `Şu an: ${profile.now.text}`,
-      about.vizyon.description,
-      about.vizyon.stats.map((s) => `${s.label}: ${s.value}`).join("; "),
-      `Eğitim: ${educationLine}`,
-      `Gönüllülük: ${volunteeringLine.mas}`,
-      `${about.bento.uiux.title}: ${about.bento.uiux.desc}`,
-    ]),
+    profileText(),
     "## Kariyer",
-    ...career,
+    ...(experienceData.mas ?? []).map(jobText),
     "## Projeler",
     ...projectsData.mas.map(projectText),
   ].join("\n\n");
+
+/** Bir kaynağın gerçekten söyledikleri: iddia bununla karşılaştırılır */
+export const evidenceFor = (source: SourceId): string => {
+  const jobs = experienceData.mas ?? [];
+  const project = projectsData.mas.find(({ slug }) => slug === source);
+  if (project)
+    return [
+      projectText(project),
+      // Şirket projesinin teknolojileri kariyer kaydında da geçer
+      ...jobs
+        .filter(({ company }) =>
+          `${project.title} ${project.role}`.includes(company),
+        )
+        .map(jobText),
+    ].join("\n");
+  return source === "deneyim" ? jobs.map(jobText).join("\n") : profileText();
 };

@@ -100,7 +100,14 @@ export const geminiSessions =
     fetch: send = fetch,
     backupAfterMs = BACKUP_AFTER_MS,
   }: GeminiOptions): StartSession =>
-  ({ system, message, tools }) => {
+  ({
+    system,
+    message,
+    tools,
+    mustCallTool = false,
+    maxOutputTokens = MAX_OUTPUT_TOKENS,
+    backupAfterMs: sessionBackupMs = backupAfterMs,
+  }) => {
     // store: false iken geçmişi biz taşırız; modelin adımları imzalı
     // olduğundan olduğu gibi geri gönderilmek zorunda.
     const history: unknown[] = [{ type: "user_input", content: message }];
@@ -121,7 +128,8 @@ export const geminiSessions =
           input: history,
           tools: tools.map((tool) => ({ type: "function", ...tool })),
           generation_config: {
-            max_output_tokens: MAX_OUTPUT_TOKENS,
+            max_output_tokens: maxOutputTokens,
+            ...(mustCallTool && { tool_choice: "any" }),
             thinking_level: "minimal",
           },
         }),
@@ -140,7 +148,7 @@ export const geminiSessions =
     return {
       async next(results, signal) {
         history.push(...results.map(resultStep));
-        const body = await withBackup(request, signal, backupAfterMs);
+        const body = await withBackup(request, signal, sessionBackupMs);
         if (!isRecord(body) || !Array.isArray(body.steps))
           throw new Error("Gemini: beklenmeyen cevap biçimi");
         const steps = body.steps

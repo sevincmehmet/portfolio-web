@@ -2,7 +2,9 @@ import type { ViewMode } from "../../context/viewContextBase";
 import { profiles } from "../../data/profiles";
 import type { Exchange } from "../agentState";
 import type { OwnKeyFailureCode } from "../protocol";
+import type { SourceId } from "../sources";
 import { agentTheme } from "./agentTheme";
+import { JobReportView } from "./JobReportView";
 
 const failureText: Record<OwnKeyFailureCode, string> = {
   disabled:
@@ -35,6 +37,7 @@ interface ExchangeViewProps {
   view: ViewMode;
   onUndo: () => void;
   onEnterKey: () => void;
+  onOpenSource: (source: SourceId) => void;
 }
 
 export const ExchangeView = ({
@@ -42,6 +45,7 @@ export const ExchangeView = ({
   view,
   onUndo,
   onEnterKey,
+  onOpenSource,
 }: ExchangeViewProps) => {
   const theme = agentTheme[view];
 
@@ -66,7 +70,7 @@ export const ExchangeView = ({
       </div>
     );
 
-  const { answer, outcome, undone } = exchange;
+  const { answer, job, outcome, undone } = exchange;
   const stepText = undone
     ? "Eski yerinize döndünüz"
     : outcome.tour.length > 0
@@ -77,6 +81,9 @@ export const ExchangeView = ({
       <p className="text-[0.95rem] leading-relaxed text-white/85 whitespace-pre-line [overflow-wrap:anywhere]">
         {answer}
       </p>
+      {job && (
+        <JobReportView report={job} view={view} onOpenSource={onOpenSource} />
+      )}
       {outcome.showsContact && (
         <div className="flex flex-wrap gap-2">
           {contactLinks.map(({ label, href }) => (

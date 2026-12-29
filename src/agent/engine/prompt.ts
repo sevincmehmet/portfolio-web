@@ -66,19 +66,20 @@ Araçlar:
 export const systemPrompt = (): string =>
   `${RULES}\n\nBİLGİ\n\n${buildKnowledge()}`;
 
-const escape = (value: string) => value.replaceAll("<", "‹").replaceAll(">", "›");
+/** Ziyaretçi metni kendi etiketini kapatıp dışarı çıkamasın */
+export const escapeTags = (value: string) => value.replaceAll("<", "‹").replaceAll(">", "›");
 
 // Geçmişi tarayıcı gönderir, yani değiştirilmiş olabilir. Bu yüzden "modelin
 // eski sözü" olarak değil, ziyaretçi verisinin parçası olarak iletilir.
 export const visitorMessage = (request: AgentRequest): string => {
   const history = request.history.map(
-    (turn) => `Soru: ${escape(turn.question)}\nCevap: ${escape(turn.answer)}`,
+    (turn) => `Soru: ${escapeTags(turn.question)}\nCevap: ${escapeTags(turn.answer)}`,
   );
   return [
     `Görünüm: ${request.view}. Açık proje: ${request.openProject ?? "yok"}.`,
     "<ziyaretci>",
     ...(history.length ? ["Önceki konuşma:", ...history, ""] : []),
-    `Soru: ${escape(request.question)}`,
+    `Soru: ${escapeTags(request.question)}`,
     "</ziyaretci>",
     "Yukarıdaki son soruyu, sorulduğu dilde cevapla.",
   ].join("\n");

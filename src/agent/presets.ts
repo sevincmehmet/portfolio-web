@@ -1,4 +1,3 @@
-import { projectsData, tierOf } from "../data/projectsData.ts";
 import { halfMinuteIntro, twoMinuteIntro } from "./intros.ts";
 import type { AgentAction } from "./tools.ts";
 import type { TourStop } from "./tour.ts";
@@ -25,10 +24,6 @@ const shortOnTime = (amount: string, unit: string) => {
   );
 };
 
-const agentProject = projectsData.mas.find(
-  (project) => project.aiAgent && tierOf(project) === "featured",
-);
-
 export const presets: Preset[] = [
   {
     question: "30 saniyem var, tanıt",
@@ -46,26 +41,16 @@ export const presets: Preset[] = [
     tour: twoMinuteIntro,
     typedAs: shortOnTime("2|iki", "dk|dakika"),
   },
-  ...(agentProject
-    ? [
-        {
-          question: "Agent işini göster",
-          answer: `${agentProject.title}: ${agentProject.subtitle}. Nasıl çalıştığı ve kodu bu sayfada.`,
-          actions: [
-            {
-              tool: "open_project" as const,
-              args: { slug: agentProject.slug },
-            },
-          ],
-        },
-      ]
-    : []),
   {
     question: "Nasıl ulaşırım?",
     answer: "En hızlı yol e-posta. CV ve LinkedIn de burada.",
     actions: [{ tool: "show_contact", args: {} }],
   },
 ];
+
+/** Cevaplı hazır soru değil, form açar */
+export const JOB_BUTTON = "İlanı yapıştır, uyuyor mu bak";
+export const JOB_QUESTION = "İlan ona uyuyor mu?";
 
 export const presetTyped = (question: string): Preset | undefined => {
   const typed = question.trim().toLocaleLowerCase("tr");

@@ -7,11 +7,13 @@ import {
   type ComponentType,
 } from "react";
 import { useView } from "../../context/useView";
-import { presets } from "../presets";
+import { JOB_BUTTON, JOB_QUESTION, presets } from "../presets";
 import { useAgent } from "../useAgent";
+import { sourceTarget } from "../sources";
 import { agentTheme } from "./agentTheme";
 import { Composer } from "./Composer";
 import { ExchangeView } from "./ExchangeView";
+import { JobForm } from "./JobForm";
 import { CloseIcon } from "./icons";
 import type { OwnKeyFormProps } from "./OwnKeyForm";
 import { TourBar } from "./TourBar";
@@ -43,9 +45,20 @@ export const AgentPanel = ({
   onClose,
 }: AgentPanelProps) => {
   const { viewMode } = useView();
-  const { exchange, ask, runPreset, cancel, undo, endTour, goToStop } =
-    useAgent({ value: ownKey, onRejected: () => onOwnKeyChange(null) });
+  const {
+    exchange,
+    ask,
+    compareJob,
+    retryWithKey,
+    runPreset,
+    cancel,
+    undo,
+    endTour,
+    goTo,
+  } = useAgent({ value: ownKey, onRejected: () => onOwnKeyChange(null) });
   const [enteringKey, setEnteringKey] = useState(false);
+  /** Açıksa formun ilk metni, kapalıysa null */
+  const [jobDraft, setJobDraft] = useState<string | null>(null);
   const panel = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const theme = agentTheme[viewMode];
@@ -64,14 +77,30 @@ export const AgentPanel = ({
   useEffect(() => {
     if (document.activeElement === document.body)
       panel.current?.focus({ preventScroll: true });
-  }, [exchange, enteringKey, ownKey]);
+  }, [exchange, enteringKey, ownKey, jobDraft]);
 
   const startWithKey = (key: string) => {
     onOwnKeyChange(key);
     setEnteringKey(false);
     // Kota ya da kapalı mesajından gelindiyse yarım kalan soruyu sürdür
-    if (exchange?.status === "failed") void ask(exchange.question, key);
+    retryWithKey(key);
   };
+
+  const openJobForm = () =>
+    setJobDraft(
+      (exchange?.status === "failed" ? exchange.jobPosting : null) ?? "",
+    );
+
+  // Turlar, sonra ilan, en sonda iletişim
+  const presetButtons = presets.map((preset) => ({
+    label: preset.question,
+    run: () => runPreset(preset),
+  }));
+  const quickButtons = [
+    ...presetButtons.slice(0, -1),
+    { label: JOB_BUTTON, run: openJobForm },
+    ...presetButtons.slice(-1),
+  ];
 
   return (
     <aside
@@ -86,7 +115,9 @@ export const AgentPanel = ({
     >
       <header className="flex items-center justify-between gap-3">
         <h2 className={`min-w-0 text-[0.95rem] truncate ${theme.title}`}>
-          {exchange?.question ?? "Size ne göstereyim?"}
+          {jobDraft !== null
+            ? JOB_QUESTION
+            : (exchange?.question ?? "Size ne göstereyim?")}
         </h2>
         <button
           type="button"
@@ -103,7 +134,7 @@ export const AgentPanel = ({
         <TourBar
           stops={exchange.outcome.tour}
           view={viewMode}
-          goTo={goToStop}
+          goTo={goTo}
           onEnd={endTour}
         />
       ) : enteringKey ? (
@@ -114,6 +145,16 @@ export const AgentPanel = ({
             onCancel={() => setEnteringKey(false)}
           />
         </Suspense>
+      ) : jobDraft !== null ? (
+        <JobForm
+          view={viewMode}
+          initialText={jobDraft}
+          onCompare={(jobPosting) => {
+            setJobDraft(null);
+            compareJob(jobPosting);
+          }}
+          onCancel={() => setJobDraft(null)}
+        />
       ) : (
         <>
           {/* Canlı bölge yerinde durur, içi değişir: ekran okuyucu ancak böyle duyurur */}
@@ -124,6 +165,7 @@ export const AgentPanel = ({
                 view={viewMode}
                 onUndo={undo}
                 onEnterKey={() => setEnteringKey(true)}
+                onOpenSource={(source) => goTo(sourceTarget(source))}
               />
             )}
           </div>
@@ -132,14 +174,14 @@ export const AgentPanel = ({
             aria-label="Hazır sorular"
             className={`flex gap-2 shrink-0 md:flex-wrap ${exchange?.status === "answered" ? "overflow-x-auto [scrollbar-width:none] -mx-4 px-4" : "flex-wrap"}`}
           >
-            {presets.map((preset) => (
-              <li key={preset.question} className="shrink-0">
+            {quickButtons.map(({ label, run }) => (
+              <li key={label} className="shrink-0">
                 <button
                   type="button"
-                  onClick={() => runPreset(preset)}
+                  onClick={run}
                   className={`h-11 text-sm whitespace-nowrap transition-colors ${theme.preset}`}
                 >
-                  {preset.question}
+                  {label}
                 </button>
               </li>
             ))}
@@ -150,6 +192,7 @@ export const AgentPanel = ({
             busy={exchange?.status === "thinking"}
             inputRef={input}
             onAsk={ask}
+            onLongPaste={setJobDraft}
             onCancel={cancel}
           />
           <div className="text-[0.7rem] leading-snug text-white/55">

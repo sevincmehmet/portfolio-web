@@ -59,7 +59,7 @@ test("modele giden şema doğrulamayla aynı listeyi taşır", () => {
 });
 
 test("hazır sorular da aynı doğrulamadan geçer", () => {
-  assert.equal(presets.length, 4);
+  assert.equal(presets.length, 3);
   for (const { actions } of presets)
     for (const { tool, args } of actions)
       assert.equal(parseAction(tool, args).ok, true, tool);
