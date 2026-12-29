@@ -1,6 +1,7 @@
 import { isRecord } from "../tools.ts";
 import {
   ModelRefusal,
+  ModelUnavailable,
   type ModelTurn,
   type StartSession,
   type ToolCall,
@@ -135,7 +136,8 @@ export const geminiSessions =
         }),
       });
       if (response.ok) return response.json();
-      if (response.status >= 500) throw new Error(`Gemini ${response.status}`);
+      if (response.status >= 500) 
+        throw new ModelUnavailable(`Gemini ${response.status}`);
       throw new ModelRefusal(
         response.status === 429
           ? "quota"

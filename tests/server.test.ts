@@ -6,7 +6,7 @@ import { fakeGemini } from "../server/dev/fakeGemini.ts";
 import { memoryStore } from "../server/dev/memoryStore.ts";
 import { geminiSessions } from "../src/agent/engine/gemini.ts";
 import { createHandler, type HandlerDeps } from "../server/handler.ts";
-import { admit } from "../server/usageLimit.ts";
+import { admit, usageLimits } from "../server/usageLimit.ts";
 import { findLeaks } from "../scripts/secretScan.ts";
 
 const URL = "https://site.example/api/asistan";
@@ -43,8 +43,9 @@ test("anahtar yoksa kapalı der, sayaca dokunmaz", async () => {
   assert.deepEqual(body, { ok: false, code: "disabled" });
 });
 
-test("sağlayıcı 429, bozuk cevap ve yavaş cevap ayrı kodlara düşer", async () => {
-  assert.deepEqual((await post("429")).body, { ok: false, code: "quota" });
+test("sağlayıcı 429/503, bozuk cevap ve yavaş cevap ayrı kodlara düşer", async () => {
+  assert.deepEqual((await post("429")).body, { ok: false, code: "busy" });
+  assert.deepEqual((await post("503")).body, { ok: false, code: "busy" });
   assert.deepEqual((await post("bozuk")).body, { ok: false, code: "failed" });
   assert.deepEqual((await post("yavaş", { timeBudgetMs: 30 })).body, {
     ok: false,
@@ -167,4 +168,29 @@ test("gizli bilgi taraması anahtarı ve sunucu izini yakalar", () => {
   assert.equal(findLeaks("x=cok-gizli", "cok-gizli").length, 1);
   assert.equal(findLeaks(`k="AIza${"a".repeat(35)}"`).length, 1);
   assert.equal(findLeaks("process.env.ASISTAN_GEMINI_KEY").length, 1);
+});
+
+test("tek ziyaretçi günlük hakkın onda birinden fazlasını kullanamaz", () => {
+  assert.deepEqual(usageLimits(undefined), { perDay: 100, perVisitor: 10 });
+  assert.deepEqual(usageLimits("1000"), { perDay: 1000, perVisitor: 20 });
+  assert.equal(usageLimits("abc").perDay, 100);
+});
+
+test("kalabalık: yavaş depoda aynı anda 25 kişi sayılır, kimse düşmez", async () => {
+  const store = memoryStore();
+  const lag = () => new Promise((resolve) => setTimeout(resolve, 5 + Math.random() * 10));
+  const slow: typeof store = {
+    ...store,
+    read: async (key) => (await lag(), store.read(key)),
+    write: async (key, value, etag) => (await lag(), store.write(key, value, etag)),
+  };
+  const results = await Promise.allSettled(
+    Array.from({ length: 25 }, (_, i) =>
+      admit(slow, `10.0.1.${i}`, { perDay: 100, perVisitor: 10 }),
+    ),
+  );
+  const admitted = results.filter((r) => r.status === "fulfilled").length;
+  const today = await store.read(new Date().toISOString().slice(0, 10));
+  assert.equal((today?.value as { total: number }).total, admitted);
+  assert.equal(admitted, 25);
 });

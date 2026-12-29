@@ -9,14 +9,17 @@ import { SourceLink } from "./SourceLink";
 
 const failureText: Record<OwnKeyFailureCode, string> = {
   disabled:
-    "Serbest sorular şu an kapalı. Hazır sorular çalışıyor; gerisi için e-posta en hızlısı.",
+    "Serbest sorular şu an kapalı ama turlar çalışıyor. Gerisi için e-posta en hızlısı.",
   quota:
-    "Bugünkü soru hakkı doldu. Hazır sorular çalışmaya devam ediyor; yarın yine sorabilirsiniz.",
+    "Bugünlük soru hakkı doldu, yarın yine beklerim :) Turlar açık, Mehmet Ali'ye de doğrudan yazabilirsiniz.",
+  busy: "Şu an çok soran var, sıra size gelmedi :) Bir dakikaya yeniden deneyin. Beklemek istemezseniz turlar hazır, e-posta da burada.",
   rate_limited:
-    "Peş peşe çok soru geldi. Bir dakika sonra yeniden deneyin ya da hazır sorulardan seçin.",
+    "Biraz hızlı gittik :) Bir dakika sonra yeniden sorun, bu arada turlara bakabilirsiniz.",
   invalid: "Bu soruyu alamadım. Daha kısa yazıp yeniden deneyin.",
-  timeout: "Cevap çok uzadı, bekletmeyeyim. Yeniden deneyin ya da hazır sorulardan seçin.",
-  failed: "Şu an cevap veremiyorum. Hazır sorular çalışıyor.",
+  timeout:
+    "Cevap uzadı, sizi bekletmeyeyim. Yeniden deneyin ya da turlardan birini seçin; Mehmet Ali'ye doğrudan da yazabilirsiniz.",
+  failed:
+    "Bunu şu an cevaplayamadım, kusura bakmayın. Turlar çalışıyor; Mehmet Ali'ye doğrudan da yazabilirsiniz.",
   bad_key:
     "Google bu anahtarı kabul etmedi, ben de sildim. Kontrol edip yeniden girebilirsiniz.",
   own_quota:
@@ -32,6 +35,25 @@ const contactLinks = [
   ...(mas.cvUrl ? [{ label: "CV", href: mas.cvUrl }] : []),
   { label: "LinkedIn", href: mas.linkedin },
 ];
+
+// Sorun ziyaretçinin yazdığında; ona iletişim önermek konuyu dağıtır
+const fixableByVisitor = new Set<OwnKeyFailureCode>(["invalid", "bad_key"]);
+
+const ContactLinks = ({ view }: { view: ViewMode }) => (
+  <div className="flex flex-wrap gap-2">
+    {contactLinks.map(({ label, href }) => (
+      <a
+        key={label}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`inline-flex items-center h-11 text-sm transition-colors ${agentTheme[view].link}`}
+      >
+        {label}
+      </a>
+    ))}
+  </div>
+);
 
 interface ExchangeViewProps {
   exchange: Exchange;
@@ -59,6 +81,7 @@ export const ExchangeView = ({
         <p className="text-[0.95rem] leading-relaxed text-white/85">
           {failureText[exchange.code]}
         </p>
+        {!fixableByVisitor.has(exchange.code) && <ContactLinks view={view} />}
         {keyHelps.has(exchange.code) && (
           <button
             type="button"
@@ -98,21 +121,7 @@ export const ExchangeView = ({
       {job && (
         <JobReportView report={job} view={view} onOpenSource={onOpenSource} />
       )}
-      {outcome.showsContact && (
-        <div className="flex flex-wrap gap-2">
-          {contactLinks.map(({ label, href }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center h-11 text-sm transition-colors ${theme.link}`}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
-      )}
+      {outcome.showsContact && <ContactLinks view={view} />}
       {outcome.done.length > 0 && (
         <div
           className={`flex items-center justify-between gap-3 min-h-11 ${theme.step}`}

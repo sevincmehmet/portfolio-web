@@ -5,7 +5,11 @@ import {
   type FailureCode,
 } from "../src/agent/protocol.ts";
 import { answerRequest } from "../src/agent/engine/answer.ts";
-import { ModelRefusal, type StartSession } from "../src/agent/engine/model.ts";
+import {
+  ModelRefusal,
+  ModelUnavailable,
+  type StartSession,
+} from "../src/agent/engine/model.ts";
 import type { Admission } from "./usageLimit.ts";
 
 // En uzun ilan ve JSON'un ekledikleri (satır sonu, tırnak kaçışları)
@@ -16,6 +20,7 @@ const statusOf: Record<FailureCode, number> = {
   invalid: 400,
   rate_limited: 429,
   quota: 429,
+  busy: 503,
   disabled: 503,
   timeout: 504,
   failed: 502,
@@ -72,9 +77,12 @@ export const createHandler =
       return respond(await answerRequest(agentRequest, startSession, signal));
     } catch (error) {
       if (signal.aborted) return respond(failure("timeout"));
-      if (error instanceof ModelRefusal && error.reason === "quota")
-        return respond(failure("quota"));
       console.error("asistan:", reasonOf(error));
+      // Google'ın dakikalık sınırı: birazdan geçer, "bugün bitti" demek yanlış olur
+      const overloaded =
+        error instanceof ModelUnavailable ||
+        (error instanceof ModelRefusal && error.reason === "quota");
+      if (overloaded) return respond(failure("busy"));
       return respond(failure("failed"));
     }
   };

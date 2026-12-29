@@ -135,6 +135,7 @@ export const fakeGemini =
     const question = message.slice(message.lastIndexOf("Soru:"));
 
     if (/429/.test(question)) return new Response("{}", { status: 429 });
+    if (/503/.test(question)) return new Response("{}", { status: 503 });
     if (/bozuk/i.test(question)) return new Response("<html>bozuk");
     await wait(/yavaş/i.test(question) ? 60_000 : latencyMs, init?.signal);
 

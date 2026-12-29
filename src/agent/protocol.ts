@@ -38,6 +38,7 @@ export interface AgentRequest {
 export const failureCodes = [
   "disabled",
   "quota",
+  "busy",
   "rate_limited",
   "invalid",
   "timeout",

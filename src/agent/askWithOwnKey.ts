@@ -1,6 +1,6 @@
 import { answerRequest } from "./engine/answer.ts";
 import { geminiSessions } from "./engine/gemini.ts";
-import { ModelRefusal } from "./engine/model.ts";
+import { ModelRefusal, ModelUnavailable } from "./engine/model.ts";
 import {
   failure,
   type AgentReply,
@@ -33,6 +33,7 @@ export const askWithOwnKey = async (
     );
   } catch (error) {
     if (timeout.aborted) return failure("timeout");
+    if (error instanceof ModelUnavailable) return failure("busy");
     if (error instanceof ModelRefusal && error.reason !== "bad_request")
       return failure(error.reason === "quota" ? "own_quota" : "bad_key");
     return failure("failed");

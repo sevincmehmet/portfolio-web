@@ -54,7 +54,7 @@ export const config: Config = {
   method: "POST",
   // Fonksiyon hiç çalışmadan, Netlify'ın kenarında uygulanır
   rateLimit: {
-    windowLimit: 8,
+    windowLimit: 6,
     windowSize: 60,
     aggregateBy: ["ip", "domain"],
   },

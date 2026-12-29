@@ -27,14 +27,21 @@ const DEFAULT_DAILY_LIMIT = 100;
 const VISITOR_DAILY_LIMIT = 20;
 
 /** Canlıda da yerelde de aynı sınırlar; günlük toplam ortamdan değişebilir */
-export const usageLimits = (dailyLimit: string | undefined): UsageLimits => ({
-  perDay: Number(dailyLimit) > 0 ? Number(dailyLimit) : DEFAULT_DAILY_LIMIT,
-  perVisitor: VISITOR_DAILY_LIMIT,
-});
+export const usageLimits = (dailyLimit: string | undefined): UsageLimits => {
+  const perDay =
+    Number(dailyLimit) > 0 ? Number(dailyLimit) : DEFAULT_DAILY_LIMIT;
+  return {
+    perDay,
+    // Kimse günün onda birinden fazlasını tek başına tüketemez
+    perVisitor: Math.min(VISITOR_DAILY_LIMIT, Math.ceil(perDay / 10)),
+  };
+};
 
 export type Admission = "ok" | "day_full" | "visitor_full";
 
-const MAX_ATTEMPTS = 6;
+/** Paylaşım sonrası kalabalıkta aynı kayda yazanlar birbirini bekler */
+const MAX_ATTEMPTS = 12;
+const MAX_WAIT_MS = 400;
 
 const parseUsage = (value: unknown): DayUsage => {
   if (
@@ -95,7 +102,10 @@ export const admit = async (
       return "ok";
     }
     // Aynı anda gelen istekler aynı ritimde yeniden çarpışmasın
-    await new Promise((resolve) => setTimeout(resolve, Math.random() * 60));
+    const ceiling = Math.min(MAX_WAIT_MS, 50 * 2 ** attempt);
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.random() * ceiling),
+    );
   }
   throw new Error("Sayaç yazılamadı");
 };
