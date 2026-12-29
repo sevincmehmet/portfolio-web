@@ -9,6 +9,7 @@ import { flushSync } from "react-dom";
 import { useView } from "../../context/useView";
 import type { ViewMode } from "../../context/viewContextBase";
 import { useHideOnScrollDown } from "../../hooks/useHideOnScrollDown";
+import { tourFromLink } from "../tourLink";
 import type { AgentPanelProps } from "./AgentPanel";
 import { PointerIcon } from "./icons";
 
@@ -33,7 +34,11 @@ const launcherStyle: Record<ViewMode, string> = {
 export const AgentDock = () => {
   const { viewMode } = useView();
   const scrolledAway = useHideOnScrollDown();
-  const [open, setOpen] = useState(false);
+  // Paylaşılan linkle gelen, turu hazır bulur; başlatmak yine ona kalır
+  const [linkedTour, setLinkedTour] = useState(() =>
+    tourFromLink(window.location.search),
+  );
+  const [open, setOpen] = useState(linkedTour !== null);
   // Ziyaretçinin kendi anahtarı: yalnız bellekte. Panel kapanıp açılınca durur,
   // sayfa yenilenince ya da MAS sayfalarından çıkınca kaybolur.
   const [ownKey, setOwnKey] = useState<string | null>(null);
@@ -46,6 +51,7 @@ export const AgentDock = () => {
     // Gizli (inert) düğme odak alamaz: önce göster, sonra odağı geri ver
     flushSync(() => {
       setOpen(false);
+      setLinkedTour(null);
       setFocused(true);
     });
     button.current?.focus({ preventScroll: true });
@@ -55,6 +61,7 @@ export const AgentDock = () => {
     return (
       <Suspense fallback={null}>
         <AgentPanel
+          linkedTour={linkedTour}
           ownKey={ownKey}
           onOwnKeyChange={setOwnKey}
           onClose={close}

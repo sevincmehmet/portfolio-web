@@ -1,6 +1,7 @@
 import { halfMinuteIntro, twoMinuteIntro } from "./intros.ts";
 import type { AgentAction } from "./tools.ts";
 import type { TourStop } from "./tour.ts";
+import type { LinkedSeconds } from "./tourLink.ts";
 
 // Hazır sorular modele gitmez: anahtar ya da kota olmasa da anında çalışır.
 // Cevaplar yine site verisinden kurulur.
@@ -9,6 +10,8 @@ export interface Preset {
   answer: string;
   actions: AgentAction[];
   tour?: TourStop[];
+  /** Paylaşım linkinden gelene panelde öne çıkarılır */
+  link?: LinkedSeconds;
   /** Kutuya yazılınca da modele gitmeden bu çalışır */
   typedAs?: RegExp;
 }
@@ -31,6 +34,7 @@ export const presets: Preset[] = [
       "Mehmet Ali kısaca bu. Merak ettiğinizi yazın ya da doğrudan ona ulaşın.",
     actions: [{ tool: "show_contact", args: {} }],
     tour: halfMinuteIntro,
+    link: "30",
     typedAs: shortOnTime("30|otuz", "sn|saniye"),
   },
   {
@@ -39,6 +43,7 @@ export const presets: Preset[] = [
       "Mehmet Ali'nin işleri böyle. Aklınıza takılanı yazın ya da doğrudan ona ulaşın.",
     actions: [{ tool: "show_contact", args: {} }],
     tour: twoMinuteIntro,
+    link: "120",
     typedAs: shortOnTime("2|iki", "dk|dakika"),
   },
   {

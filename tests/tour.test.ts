@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { halfMinuteIntro, twoMinuteIntro } from "../src/agent/intros.ts";
-import { presetTyped } from "../src/agent/presets.ts";
+import { presets, presetTyped } from "../src/agent/presets.ts";
+import { tourFromLink } from "../src/agent/tourLink.ts";
 import { projectSlugs } from "../src/agent/tools.ts";
 import { sectionTour, stopDuration, type TourStop } from "../src/agent/tour.ts";
 
@@ -45,4 +46,14 @@ test("süresini yazan ziyaretçi aynı turu alır, asıl sorusu olan almaz", () 
     "Jollin nedir?",
   ])
     assert.equal(presetTyped(typed), undefined, typed);
+});
+
+test("paylaşım linki yalnız bilinen süreyi açar ve her birinin turu var", () => {
+  for (const seconds of ["30", "120"]) {
+    const linked = tourFromLink(`?tanit=${seconds}&utm_source=linkedin`);
+    assert.equal(linked, seconds);
+    assert.ok(presets.find(({ link }) => link === linked)?.tour);
+  }
+  for (const search of ["", "?tanit=", "?tanit=60", "?tanit=030", "?tanit=<b>", "?TANIT=30"])
+    assert.equal(tourFromLink(search), null, search);
 });

@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useView } from "../../context/useView";
 import { JOB_BUTTON, JOB_QUESTION, presets } from "../presets";
+import type { LinkedSeconds } from "../tourLink";
 import { useAgent } from "../useAgent";
 import { sourceTarget } from "../sources";
 import { agentTheme } from "./agentTheme";
@@ -32,6 +33,8 @@ const OwnKeyUnavailable = () => (
 );
 
 export interface AgentPanelProps {
+  /** Paylaşım linkinin istediği tur */
+  linkedTour: LinkedSeconds | null;
   ownKey: string | null;
   onOwnKeyChange: (key: string | null) => void;
   onClose: () => void;
@@ -40,6 +43,7 @@ export interface AgentPanelProps {
 // Diyalog değil, sayfanın yanında duran bir bölge: asistan sayfayı oynatırken
 // arkadaki içerik görünür ve kullanılabilir kalmalı.
 export const AgentPanel = ({
+  linkedTour,
   ownKey,
   onOwnKeyChange,
   onClose,
@@ -63,6 +67,10 @@ export const AgentPanel = ({
   const input = useRef<HTMLInputElement>(null);
   const theme = agentTheme[viewMode];
   useKeyboardInset(panel);
+
+  const invitation = exchange
+    ? undefined
+    : presets.find(({ link }) => link && link === linkedTour);
 
   useEffect(() => {
     // Dokunmatikte alana odaklanmak klavyeyi açıp hazır soruları kapatırdı
@@ -92,7 +100,7 @@ export const AgentPanel = ({
     );
 
   // Turlar, sonra ilan, en sonda iletişim
-  const presetButtons = presets.map((preset) => ({
+  const presetButtons = presets.filter((preset) => preset !== invitation).map((preset) => ({
     label: preset.question,
     run: () => runPreset(preset),
   }));
@@ -169,6 +177,23 @@ export const AgentPanel = ({
               />
             )}
           </div>
+
+          {invitation && (
+            <div className="space-y-3">
+              <p className="text-[0.95rem] leading-relaxed text-white/85">
+                Hoş geldiniz. Mehmet Ali'yi{" "}
+                {linkedTour === "30" ? "30 saniyede" : "2 dakikada"} tanıtayım
+                mı? İstediğiniz an durdurursunuz.
+              </p>
+              <button
+                type="button"
+                onClick={() => runPreset(invitation)}
+                className={`w-full h-13 text-base font-semibold transition-colors ${theme.send}`}
+              >
+                Turu başlat
+              </button>
+            </div>
+          )}
 
           <ul
             aria-label="Hazır sorular"
