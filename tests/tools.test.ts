@@ -89,6 +89,7 @@ test("cevap: istemci sunucunun eylemlerini de yeniden doğrular", () => {
   const reply = parseReply({
     ok: true,
     answer: "Tamam",
+    sources: ["jollin", "gizli", 7],
     actions: [
       { tool: "open_project", args: { slug: "yok" } },
       { tool: "change_view", args: { view: "zen" } },
@@ -99,6 +100,7 @@ test("cevap: istemci sunucunun eylemlerini de yeniden doğrular", () => {
     ok: true,
     answer: "Tamam",
     actions: [{ tool: "change_view", args: { view: "zen" } }],
+    sources: ["jollin"],
   });
   assert.deepEqual(parseReply("<html>"), { ok: false, code: "failed" });
 });

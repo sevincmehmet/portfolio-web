@@ -1,5 +1,6 @@
 import type { ViewMode } from "../context/viewContextBase.ts";
 import { jobHeadline, parseJobReport, type JobReport } from "./jobReport.ts";
+import { parseSources, type SourceId } from "./sources.ts";
 import {
   isRecord,
   parseAction,
@@ -48,7 +49,14 @@ export type FailureCode = (typeof failureCodes)[number];
 export type OwnKeyFailureCode = FailureCode | "bad_key" | "own_quota";
 
 export type AgentReply<Code = FailureCode> =
-  | { ok: true; answer: string; actions: AgentAction[]; job?: JobReport }
+  | {
+      ok: true;
+      answer: string;
+      actions: AgentAction[];
+      /** Cevabın dayandığı yerler; hepsi sitede var olan kimlikler */
+      sources: SourceId[];
+      job?: JobReport;
+    }
   | { ok: false; code: Code };
 
 export const failure = <Code extends OwnKeyFailureCode>(
@@ -101,7 +109,7 @@ export const parseReply = (body: unknown): AgentReply => {
   if (body.job !== undefined) {
     const job = parseJobReport(body.job);
     return job
-      ? { ok: true, answer: jobHeadline[job.fit], actions: [], job }
+      ? { ok: true, answer: jobHeadline[job.fit], actions: [], sources: [], job }
       : failure("failed");
   }
   const answer = text(body.answer, MAX_ANSWER_LENGTH);
@@ -112,5 +120,5 @@ export const parseReply = (body: unknown): AgentReply => {
       isRecord(item) ? parseAction(item.tool, item.args) : { ok: false as const },
     )
     .flatMap((parsed) => (parsed.ok ? [parsed.action] : []));
-  return { ok: true, answer, actions };
+  return { ok: true, answer, actions, sources: parseSources(body.sources) };
 };

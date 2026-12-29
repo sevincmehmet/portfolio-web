@@ -5,6 +5,7 @@ import type { OwnKeyFailureCode } from "../protocol";
 import type { SourceId } from "../sources";
 import { agentTheme } from "./agentTheme";
 import { JobReportView } from "./JobReportView";
+import { SourceLink } from "./SourceLink";
 
 const failureText: Record<OwnKeyFailureCode, string> = {
   disabled:
@@ -70,7 +71,7 @@ export const ExchangeView = ({
       </div>
     );
 
-  const { answer, job, outcome, undone } = exchange;
+  const { answer, sources, job, outcome, undone } = exchange;
   const stepText = undone
     ? "Eski yerinize döndünüz"
     : outcome.tour.length > 0
@@ -81,6 +82,19 @@ export const ExchangeView = ({
       <p className="text-[0.95rem] leading-relaxed text-white/85 whitespace-pre-line [overflow-wrap:anywhere]">
         {answer}
       </p>
+      {sources.length > 0 && (
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-4 text-[0.8rem] text-white/60">
+          Kaynak:
+          {sources.map((source) => (
+            <SourceLink
+              key={source}
+              source={source}
+              view={view}
+              onOpen={onOpenSource}
+            />
+          ))}
+        </p>
+      )}
       {job && (
         <JobReportView report={job} view={view} onOpenSource={onOpenSource} />
       )}

@@ -21,6 +21,15 @@ export const isSourceId = (value: unknown): value is SourceId =>
 const isSection = (id: string): id is SectionSource =>
   sectionSources.some((section) => section === id);
 
+export const MAX_SOURCES = 2;
+
+/** Bilinmeyen kimlikler ve tekrarlar düşer */
+export const parseSources = (value: unknown): SourceId[] =>
+  [...new Set((Array.isArray(value) ? value : []).filter(isSourceId))].slice(
+    0,
+    MAX_SOURCES,
+  );
+
 export const sourceTarget = (id: SourceId): TourTarget =>
   isSection(id) ? { kind: "section", id } : { kind: "project", slug: id };
 

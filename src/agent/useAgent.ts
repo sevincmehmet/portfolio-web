@@ -44,7 +44,7 @@ export const useAgent = (ownKey: OwnKey) => {
   const runPreset = ({ question, answer, actions, tour }: Preset) => {
     pending.current?.abort();
     const outcome = perform(actions, tour);
-    dispatch({ type: "answered", question, answer, outcome });
+    dispatch({ type: "answered", question, answer, sources: [], outcome });
   };
 
   const send = async (
@@ -74,8 +74,8 @@ export const useAgent = (ownKey: OwnKey) => {
       return;
     }
     const outcome = perform(reply.actions);
-    const { answer, job } = reply;
-    dispatch({ type: "answered", question, answer, job, outcome });
+    const { answer, sources, job } = reply;
+    dispatch({ type: "answered", question, answer, sources, job, outcome });
   };
 
   const ask = (question: string) => {

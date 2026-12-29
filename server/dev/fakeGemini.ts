@@ -109,7 +109,7 @@ const jobMatch = {
 
 const DEFAULT: Scenario = {
   first: [
-    say("Mehmet Ali dört yıldır React, Next.js ve TypeScript ile ürün geliştiriyor; şu an Jollin'de çalışıyor."),
+    say("Mehmet Ali dört yıldır React, Next.js ve TypeScript ile ürün geliştiriyor; şu an Jollin'de çalışıyor. [kaynak: jollin, uydurma-proje]"),
   ],
 };
 

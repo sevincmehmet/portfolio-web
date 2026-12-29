@@ -41,6 +41,7 @@ sayfa ← doğrulanmış eylem + düz metin cevap ─────────┘
 - **Sağlayıcı:** `src/agent/engine/gemini.ts`. Başka modele geçmek `src/agent/engine/model.ts` arayüzünü uygulayan ikinci bir dosya demek.
 - **Sınırlar:** IP başına dakikada 8 istek (Netlify kenarında), ziyaretçi başına günde 20, toplam günde 100 soru (Netlify Blobs'ta sayaç). Sayaca ulaşılamazsa modele gidilmez.
 - **Kendi anahtarıyla kullanan ziyaretçi:** aynı döngü tarayıcıda çalışır (`src/agent/askWithOwnKey.ts`) ve doğrudan Google'a gider. Anahtar bu sitenin sunucusuna gelmez, yalnız bellekte durur, sayfa yenilenince silinir. Bu yolda günlük sınır yoktur; adım, süre ve araç doğrulaması aynıdır.
+- **Kaynak etiketi:** model cevabın dayandığı yeri kimlikle yazar, kod yalnız `src/agent/sources.ts` listesindekileri gösterir.
 - **İlan karşılaştırma:** `src/agent/engine/jobMatch.ts`. Model serbest metin yazamaz, yapılı rapor doldurur. Kaynağı sitede olmayan, yüzde içeren ya da gösterdiği işte geçmeyen bir teknolojiyi sayan satır kodda düşer; başlığı da kod yazar. İlan en çok 6000 karakter, kaydedilmez ve günlüğe yazılmaz.
 - **Hazır sorular** modele gitmez; anahtar ya da kota olmasa da çalışır. "30 saniyem var" ve "2 dakikam var" turlarının metni `src/agent/intros.ts` içinde; durak süresi metnin uzunluğundan hesaplanır.
 

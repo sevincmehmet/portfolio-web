@@ -89,5 +89,11 @@ export const runJobMatch = async (
     if (report && !lostAll) break;
   }
   if (!report) throw new Error("Model karşılaştırma yapmadı");
-  return { ok: true, answer: jobHeadline[report.fit], actions: [], job: report };
+  return {
+    ok: true,
+    answer: jobHeadline[report.fit],
+    actions: [],
+    sources: [],
+    job: report,
+  };
 };

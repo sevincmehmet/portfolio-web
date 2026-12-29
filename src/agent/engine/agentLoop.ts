@@ -12,6 +12,7 @@ import {
   toolDeclarations,
   type AgentAction,
 } from "../tools.ts";
+import { parseSources, type SourceId } from "../sources.ts";
 import type { StartSession, ToolCall, ToolResult } from "./model.ts";
 import { systemPrompt, visitorMessage } from "./prompt.ts";
 
@@ -26,6 +27,30 @@ const looksEnglish = (question: string) =>
 
 const shownText = (question: string) =>
   looksEnglish(question) ? "Here it is." : "Buyurun, sayfada gösterdim.";
+
+const SOURCE_NOTE = /\s*[[(]?\b(?:kaynak|source)s?\s*:\s*([^\])\n]*)[\])]?\.?\s*$/i;
+
+const splitSources = (reply: string) => {
+  const note = SOURCE_NOTE.exec(reply);
+  return note
+    ? {
+        text: reply.slice(0, note.index),
+        sources: parseSources(note[1].split(/[\s,;]+/)),
+      }
+    : { text: reply, sources: [] };
+};
+
+/** Model kaynak yazmadıysa gösterdiği yer kaynaktır */
+const shownSource = (actions: AgentAction[]): SourceId[] =>
+  parseSources(
+    actions.map((action) =>
+      action.tool === "open_project"
+        ? action.args.slug
+        : action.tool === "go_to_section"
+          ? action.args.section
+          : null,
+    ),
+  );
 
 // Model bazen "iletişim bilgileri burada" yazıp aracı çağırmayı unutur;
 // ziyaretçi olmayan bir düğmeyi aramasın
@@ -114,7 +139,8 @@ export const runAgent = async (
     if (results.length === 0) break;
   }
 
-  answer = plain(answer);
+  const { text, sources } = splitSources(answer);
+  answer = plain(text);
   if (
     mentionsContact(answer) &&
     actions.length < MAX_ACTIONS &&
@@ -122,5 +148,10 @@ export const runAgent = async (
   )
     actions.push({ tool: "show_contact", args: {} });
   if (!answer && actions.length === 0) throw new Error("Model cevap vermedi");
-  return { ok: true, answer: answer || shownText(request.question), actions };
+  return {
+    ok: true,
+    answer: answer || shownText(request.question),
+    actions,
+    sources: sources.length > 0 ? sources : shownSource(actions),
+  };
 };

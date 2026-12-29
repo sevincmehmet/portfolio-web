@@ -151,6 +151,7 @@ test("cevap çağrıyla gelir ve hepsi kabul edilirse ikinci tur yapılmaz", asy
     ok: true,
     answer: "Pano şu işe yarıyor.",
     actions: [{ tool: "open_project", args: { slug: "pano" } }],
+    sources: ["pano"],
   });
 });
 
@@ -203,4 +204,25 @@ test("iletişimden söz eden cevap iletişim bağlantılarını da gösterir", a
     assert.ok(reply.ok);
     assert.deepEqual(reply.actions, contact);
   }
+});
+
+test("kaynak notu metinden ayrılır, yalnız sitedeki kimlikler kalır", async () => {
+  const sourcesOf = async (text: string) => {
+    const reply = await run(scripted([{ text, toolCalls: [] }]).startSession);
+    assert.ok(reply.ok);
+    return [reply.answer, reply.sources];
+  };
+  assert.deepEqual(await sourcesOf("Jollin'de çalışıyor. [kaynak: jollin, yok, jollin]"), [
+    "Jollin'de çalışıyor.",
+    ["jollin"],
+  ]);
+  assert.deepEqual(await sourcesOf("He works there.\n[Source: deneyim]"), [
+    "He works there.",
+    ["deneyim"],
+  ]);
+  assert.deepEqual(await sourcesOf("Uydurdum. [kaynak: ../das]"), ["Uydurdum.", []]);
+  assert.deepEqual(await sourcesOf("Sen ne iş yapıyorsun?"), [
+    "Sen ne iş yapıyorsun?",
+    [],
+  ]);
 });

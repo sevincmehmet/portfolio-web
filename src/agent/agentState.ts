@@ -1,4 +1,5 @@
 import type { JobReport } from "./jobReport.ts";
+import type { SourceId } from "./sources.ts";
 import {
   MAX_ANSWER_LENGTH,
   MAX_HISTORY,
@@ -23,6 +24,7 @@ export type Exchange =
       status: "answered";
       question: string;
       answer: string;
+      sources: SourceId[];
       job?: JobReport;
       outcome: Outcome;
       touring: boolean;
@@ -40,6 +42,7 @@ export type AgentEvent =
       type: "answered";
       question: string;
       answer: string;
+      sources: SourceId[];
       job?: JobReport;
       outcome: Outcome;
     }
@@ -79,7 +82,7 @@ export const agentReducer = (
         exchange: { status: "thinking", question: event.question },
       };
     case "answered": {
-      const { question, answer, job, outcome } = event;
+      const { question, answer, sources, job, outcome } = event;
       return {
         history: [
           ...history,
@@ -89,6 +92,7 @@ export const agentReducer = (
           status: "answered",
           question,
           answer,
+          sources,
           job,
           outcome,
           touring: outcome.tour.length > 0,
