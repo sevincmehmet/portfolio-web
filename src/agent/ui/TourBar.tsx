@@ -1,9 +1,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { ViewMode } from "../../context/viewContextBase";
-import { sectionFor, type SectionId } from "../sections";
+import { stopDuration, type TourStop } from "../tour";
 import { agentTheme } from "./agentTheme";
 
-const STOP_MS = 5_500;
 const SCROLL_KEYS = new Set([
   "ArrowUp",
   "ArrowDown",
@@ -19,16 +18,17 @@ const isInside = (target: EventTarget | null, selector: string) =>
   target instanceof Element && target.closest(selector) !== null;
 
 interface TourBarProps {
-  stops: SectionId[];
+  stops: TourStop[];
   view: ViewMode;
-  goTo: (stop: SectionId) => void;
+  goTo: (stop: TourStop) => void;
   onEnd: () => void;
 }
 
 export const TourBar = ({ stops, view, goTo, onEnd }: TourBarProps) => {
   const [index, setIndex] = useState(0);
   const isLast = index === stops.length - 1;
-  const { label, tourNote } = sectionFor(stops[index], view);
+  const { label, note } = stops[index];
+  const duration = stopDuration(stops[index]);
   const theme = agentTheme[view];
 
   const advance = () => (isLast ? onEnd() : setIndex(index + 1));
@@ -40,9 +40,9 @@ export const TourBar = ({ stops, view, goTo, onEnd }: TourBarProps) => {
     visit();
     // Hareketi azaltan ziyaretçide sayfa kendiliğinden ilerlemez, "Sonraki" var
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => onTimeout(), STOP_MS);
+    const timer = window.setTimeout(() => onTimeout(), duration);
     return () => window.clearTimeout(timer);
-  }, [index]);
+  }, [index, duration]);
 
   // Turun kaydırması da "scroll" olayı üretir; bu yüzden ziyaretçinin eli
   // (tekerlek, dokunma, tuş, kaydırma çubuğu) doğrudan dinlenir.
@@ -73,9 +73,9 @@ export const TourBar = ({ stops, view, goTo, onEnd }: TourBarProps) => {
   return (
     <div className="space-y-2.5">
       <div className="flex gap-1.5" aria-hidden>
-        {stops.map((stopId, i) => (
+        {stops.map((stop, i) => (
           <span
-            key={stopId}
+            key={stop.label}
             className={`h-1 flex-1 transition-colors duration-500 ${i <= index ? theme.progress : "bg-white/10"}`}
           />
         ))}
@@ -84,7 +84,7 @@ export const TourBar = ({ stops, view, goTo, onEnd }: TourBarProps) => {
         <span className="text-white">
           {index + 1}/{stops.length} {label}.
         </span>{" "}
-        {tourNote}
+        {note}
       </p>
       <div className="flex gap-2">
         {!isLast && (

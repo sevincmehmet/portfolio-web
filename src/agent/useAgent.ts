@@ -3,7 +3,7 @@ import { matchPath } from "react-router-dom";
 import { useView } from "../context/useView.ts";
 import { askAgent } from "./agentClient.ts";
 import { agentReducer, initialState } from "./agentState.ts";
-import type { Preset } from "./presets.ts";
+import { presetTyped, type Preset } from "./presets.ts";
 import { failure, type AgentRequest } from "./protocol.ts";
 import { useSiteActions } from "./useSiteActions.ts";
 
@@ -33,7 +33,7 @@ interface OwnKey {
 export const useAgent = (ownKey: OwnKey) => {
   const [state, dispatch] = useReducer(agentReducer, initialState);
   const { viewMode } = useView();
-  const { perform, goBack, goToSection } = useSiteActions();
+  const { perform, goBack, goToStop } = useSiteActions();
   const pending = useRef<AbortController | null>(null);
 
   // Panel kapanınca bekleyen cevap sayfayı oynatmasın
@@ -41,7 +41,16 @@ export const useAgent = (ownKey: OwnKey) => {
 
   const { exchange, history } = state;
 
+  const runPreset = ({ question, answer, actions, tour }: Preset) => {
+    pending.current?.abort();
+    const outcome = perform(actions, tour);
+    dispatch({ type: "answered", question, answer, outcome });
+  };
+
   const ask = async (question: string, key = ownKey.value) => {
+    const preset = presetTyped(question);
+    if (preset) return runPreset(preset);
+
     pending.current?.abort();
     const { signal } = (pending.current = new AbortController());
     dispatch({ type: "asked", question });
@@ -61,12 +70,6 @@ export const useAgent = (ownKey: OwnKey) => {
     dispatch({ type: "answered", question, answer: reply.answer, outcome });
   };
 
-  const runPreset = ({ question, answer, actions }: Preset) => {
-    pending.current?.abort();
-    const outcome = perform(actions);
-    dispatch({ type: "answered", question, answer, outcome });
-  };
-
   const cancel = useCallback(() => {
     pending.current?.abort();
     dispatch({ type: "cancelled" });
@@ -80,5 +83,5 @@ export const useAgent = (ownKey: OwnKey) => {
 
   const endTour = useCallback(() => dispatch({ type: "tour_ended" }), []);
 
-  return { exchange, ask, runPreset, cancel, undo, endTour, goToSection };
+  return { exchange, ask, runPreset, cancel, undo, endTour, goToStop };
 };

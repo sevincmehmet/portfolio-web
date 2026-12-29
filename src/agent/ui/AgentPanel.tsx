@@ -43,7 +43,7 @@ export const AgentPanel = ({
   onClose,
 }: AgentPanelProps) => {
   const { viewMode } = useView();
-  const { exchange, ask, runPreset, cancel, undo, endTour, goToSection } =
+  const { exchange, ask, runPreset, cancel, undo, endTour, goToStop } =
     useAgent({ value: ownKey, onRejected: () => onOwnKeyChange(null) });
   const [enteringKey, setEnteringKey] = useState(false);
   const panel = useRef<HTMLElement>(null);
@@ -103,7 +103,7 @@ export const AgentPanel = ({
         <TourBar
           stops={exchange.outcome.tour}
           view={viewMode}
-          goTo={goToSection}
+          goTo={goToStop}
           onEnd={endTour}
         />
       ) : enteringKey ? (

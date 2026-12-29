@@ -38,7 +38,8 @@ html {
 }
 
 /* Navbar fixed (sabit) olduğu için bölümlerin en üstü Navbar'ın altında kalmasın diye */
-[id] {
+[id],
+#iletisim > * {
   scroll-margin-top: 112px;
 }
 

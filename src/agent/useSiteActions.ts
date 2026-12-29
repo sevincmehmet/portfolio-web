@@ -6,6 +6,7 @@ import { getProject } from "../data/projectsData.ts";
 import { layoutSettled } from "./layoutSettled.ts";
 import { sectionFor, type SectionId } from "./sections.ts";
 import type { AgentAction } from "./tools.ts";
+import { sectionTour, type TourStop } from "./tour.ts";
 
 const HOME = "/mas";
 /** Sayfa değişince düzenin oturması için yeterli sessizlik */
@@ -29,7 +30,7 @@ interface Place {
 export interface Outcome {
   done: string[];
   showsContact: boolean;
-  tour: SectionId[];
+  tour: TourStop[];
   cameFrom: Place | null;
 }
 
@@ -70,23 +71,43 @@ export const useSiteActions = () => {
     (id: SectionId, targetView = view.current) => {
       const { anchor } = sectionFor(id, targetView);
       const target = () => document.getElementById(anchor);
+      // İletişim ekran boyu bir alanın ortasında duruyor; bölümün başına inilirse
+      // telefonda içeriği panelin altında kalır
+      const scroll = () => {
+        const section = target();
+        (id === "iletisim"
+          ? (section?.firstElementChild ?? section)
+          : section
+        )?.scrollIntoView();
+      };
       if (isHome() && targetView === view.current) {
         latestMove.current++;
-        target()?.scrollIntoView();
+        scroll();
         return;
       }
       if (!isHome()) navigate(`${HOME}#${anchor}`);
       void settleThen(
         () => target() !== null,
         targetView === view.current ? PAGE_QUIET_MS : VIEW_QUIET_MS,
-        () => target()?.scrollIntoView(),
+        scroll,
       );
     },
     [navigate, settleThen],
   );
 
+  const goToStop = useCallback(
+    ({ target }: TourStop) => {
+      if (target.kind === "section") return goToSection(target.id);
+      latestMove.current++;
+      if (target.kind === "project") navigate(`${HOME}/proje/${target.slug}`);
+      else if (isHome()) window.scrollTo({ top: 0 });
+      else navigate(HOME);
+    },
+    [goToSection, navigate],
+  );
+
   const perform = useCallback(
-    (actions: AgentAction[]): Outcome => {
+    (actions: AgentAction[], readyTour: TourStop[] = []): Outcome => {
       const place: Place = {
         path: window.location.pathname,
         scrollY: window.scrollY,
@@ -94,8 +115,8 @@ export const useSiteActions = () => {
       };
       const done: string[] = [];
       let showsContact = false;
-      let tour: SectionId[] = [];
-      let changed = false;
+      let tour = readyTour;
+      let changed = tour.length > 0;
 
       // Mod önce: bölümlerin varlığı ve yeri ona bağlı
       const newView = actions.find((a) => a.tool === "change_view")?.args.view;
@@ -133,13 +154,7 @@ export const useSiteActions = () => {
             break;
           }
           case "start_tour": {
-            // Bir modda iki durak aynı bölüme düşebilir; orada iki kez durma
-            const anchors = action.args.stops.map(
-              (id) => sectionFor(id, targetView).anchor,
-            );
-            tour = action.args.stops.filter(
-              (_, i) => anchors.indexOf(anchors[i]) === i,
-            );
+            tour = sectionTour(action.args.stops, targetView);
             done.push(`${tour.length} duraklı tur başlattı`);
             changed = true;
             break;
@@ -176,7 +191,7 @@ export const useSiteActions = () => {
   );
 
   return useMemo(
-    () => ({ perform, goBack, goToSection }),
-    [perform, goBack, goToSection],
+    () => ({ perform, goBack, goToStop }),
+    [perform, goBack, goToStop],
   );
 };
