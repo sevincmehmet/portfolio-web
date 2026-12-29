@@ -12,7 +12,7 @@ import type { Outcome } from "./useSiteActions.ts";
 // duran bir yardımcı. Önceki turlar yalnız modele bağlam olarak saklanır.
 
 export type Exchange =
-  | { status: "thinking"; question: string }
+  | { status: "thinking"; question: string; jobPosting: string | null }
   | {
       status: "failed";
       question: string;
@@ -37,7 +37,7 @@ export interface AgentState {
 }
 
 export type AgentEvent =
-  | { type: "asked"; question: string }
+  | { type: "asked"; question: string; jobPosting: string | null }
   | {
       type: "answered";
       question: string;
@@ -79,7 +79,11 @@ export const agentReducer = (
     case "asked":
       return {
         history,
-        exchange: { status: "thinking", question: event.question },
+        exchange: {
+          status: "thinking",
+          question: event.question,
+          jobPosting: event.jobPosting,
+        },
       };
     case "answered": {
       const { question, answer, sources, job, outcome } = event;

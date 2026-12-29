@@ -54,7 +54,7 @@ export const useAgent = (ownKey: OwnKey) => {
   ) => {
     pending.current?.abort();
     const { signal } = (pending.current = new AbortController());
-    dispatch({ type: "asked", question });
+    dispatch({ type: "asked", question, jobPosting });
 
     const reply = await deliver(
       {

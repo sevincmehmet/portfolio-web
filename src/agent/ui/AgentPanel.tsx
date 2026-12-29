@@ -79,6 +79,19 @@ export const AgentPanel = ({
   }, []);
 
   const touring = exchange?.status === "answered" && exchange.touring;
+  const thinking = exchange?.status === "thinking";
+
+  const conversation = useRef<HTMLDivElement>(null);
+  // Uzun bir cevabın altından yeni soru sorulduysa gösterge yukarıda kalmasın
+  useEffect(() => {
+    conversation.current?.scrollTo({ top: 0 });
+  }, [exchange?.status]);
+
+  const stopWaiting = () => {
+    // Vazgeçen ziyaretçi ilanını yeniden aramasın
+    if (exchange?.status === "thinking") setJobDraft(exchange.jobPosting);
+    cancel();
+  };
 
   // Basılan düğme kaybolunca (tur başlar, "Geri dön" gider) odak sayfanın
   // başına düşer; klavyeyle gezen kişi yerini kaybetmesin
@@ -166,7 +179,11 @@ export const AgentPanel = ({
       ) : (
         <>
           {/* Canlı bölge yerinde durur, içi değişir: ekran okuyucu ancak böyle duyurur */}
-          <div role="status" className="min-h-0 overflow-y-auto empty:hidden">
+          <div
+            ref={conversation}
+            role="status"
+            className="min-h-0 overflow-y-auto empty:hidden"
+          >
             {exchange && (
               <ExchangeView
                 exchange={exchange}
@@ -195,9 +212,11 @@ export const AgentPanel = ({
             </div>
           )}
 
+          {/* Beklerken gizli: geri gelen düğmeler hiçbir şey olmamış izlenimi verir */}
           <ul
             aria-label="Hazır sorular"
-            className={`flex gap-2 shrink-0 md:flex-wrap ${exchange?.status === "answered" ? "overflow-x-auto [scrollbar-width:none] -mx-4 px-4" : "flex-wrap"}`}
+            hidden={thinking}
+            className={`[&[hidden]]:hidden flex gap-2 shrink-0 md:flex-wrap ${exchange?.status === "answered" ? "overflow-x-auto [scrollbar-width:none] -mx-4 px-4" : "flex-wrap"}`}
           >
             {quickButtons.map(({ label, run }) => (
               <li key={label} className="shrink-0">
@@ -214,11 +233,11 @@ export const AgentPanel = ({
 
           <Composer
             view={viewMode}
-            busy={exchange?.status === "thinking"}
+            busy={thinking}
             inputRef={input}
             onAsk={ask}
             onLongPaste={setJobDraft}
-            onCancel={cancel}
+            onCancel={stopWaiting}
           />
           <div className="text-[0.7rem] leading-snug text-white/55">
             <p>

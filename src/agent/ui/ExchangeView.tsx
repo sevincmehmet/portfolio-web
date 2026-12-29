@@ -6,6 +6,7 @@ import type { SourceId } from "../sources";
 import { agentTheme } from "./agentTheme";
 import { JobReportView } from "./JobReportView";
 import { SourceLink } from "./SourceLink";
+import { ThinkingView } from "./ThinkingView";
 
 const failureText: Record<OwnKeyFailureCode, string> = {
   disabled:
@@ -73,7 +74,14 @@ export const ExchangeView = ({
   const theme = agentTheme[view];
 
   if (exchange.status === "thinking")
-    return <p className="text-[0.95rem] text-white/60 animate-pulse">Bakıyor…</p>;
+    return (
+      <ThinkingView
+        sentJob={
+          exchange.jobPosting &&
+          `İlan gönderildi (${exchange.jobPosting.length.toLocaleString("tr")} karakter)`
+        }
+      />
+    );
 
   if (exchange.status === "failed")
     return (
