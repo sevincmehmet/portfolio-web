@@ -44,6 +44,7 @@ sayfa ← doğrulanmış eylem + düz metin cevap ─────────┘
 - **Paylaşım linki:** `/mas?tanit=30` ve `/mas?tanit=120` paneli açıp ilgili turu hazır gösterir, tur ziyaretçi dokununca başlar. Başka değer yok sayılır.
 - **Kaynak etiketi:** model cevabın dayandığı yeri kimlikle yazar, kod yalnız `src/agent/sources.ts` listesindekileri gösterir.
 - **İlan karşılaştırma:** `src/agent/engine/jobMatch.ts`. Model serbest metin yazamaz, yapılı rapor doldurur. Kaynağı sitede olmayan, yüzde içeren ya da gösterdiği işte geçmeyen bir teknolojiyi sayan satır kodda düşer; başlığı da kod yazar. İlan en çok 6000 karakter, kaydedilmez ve günlüğe yazılmaz.
+- **PDF ilan:** `src/agent/pdfText.ts` ve `readPdf.ts`. PDF tarayıcıda okunur, dosya sunucuya gitmez; çıkan metin kutuya düşer ve yapıştırılan ilanla aynı yoldan geçer. pdf.js yalnız dosya seçilince iner. Sınır 5 MB ve 10 sayfa.
 - **Hazır sorular** modele gitmez; anahtar ya da kota olmasa da çalışır. "30 saniyem var" ve "2 dakikam var" turlarının metni `src/agent/intros.ts` içinde; durak süresi metnin uzunluğundan hesaplanır.
 
 | Ortam değişkeni | |

@@ -11,21 +11,27 @@ import type { Outcome } from "./useSiteActions.ts";
 // Ekranda tek soru-cevap durur: burası bir sohbet kaydı değil, sayfanın yanında
 // duran bir yardımcı. Önceki turlar yalnız modele bağlam olarak saklanır.
 
+export interface JobPosting {
+  text: string;
+  /** Metin PDF'ten geldiyse adı; yalnız ekranda görünür, gönderilmez */
+  fileName: string | null;
+}
+
 export type Exchange =
-  | { status: "thinking"; question: string; jobPosting: string | null }
+  | { status: "thinking"; question: string; job: JobPosting | null }
   | {
       status: "failed";
       question: string;
       code: OwnKeyFailureCode;
       /** Yeniden denerken ziyaretçi ilanı bir daha yapıştırmasın */
-      jobPosting: string | null;
+      job: JobPosting | null;
     }
   | {
       status: "answered";
       question: string;
       answer: string;
       sources: SourceId[];
-      job?: JobReport;
+      report?: JobReport;
       outcome: Outcome;
       touring: boolean;
       undone: boolean;
@@ -37,20 +43,20 @@ export interface AgentState {
 }
 
 export type AgentEvent =
-  | { type: "asked"; question: string; jobPosting: string | null }
+  | { type: "asked"; question: string; job: JobPosting | null }
   | {
       type: "answered";
       question: string;
       answer: string;
       sources: SourceId[];
-      job?: JobReport;
+      report?: JobReport;
       outcome: Outcome;
     }
   | {
       type: "failed";
       question: string;
       code: OwnKeyFailureCode;
-      jobPosting: string | null;
+      job: JobPosting | null;
     }
   | { type: "cancelled" }
   | { type: "tour_ended" }
@@ -82,22 +88,22 @@ export const agentReducer = (
         exchange: {
           status: "thinking",
           question: event.question,
-          jobPosting: event.jobPosting,
+          job: event.job,
         },
       };
     case "answered": {
-      const { question, answer, sources, job, outcome } = event;
+      const { question, answer, sources, report, outcome } = event;
       return {
         history: [
           ...history,
-          { question, answer: historyText(answer, job) },
+          { question, answer: historyText(answer, report) },
         ].slice(-MAX_HISTORY),
         exchange: {
           status: "answered",
           question,
           answer,
           sources,
-          job,
+          report,
           outcome,
           touring: outcome.tour.length > 0,
           undone: false,
@@ -111,7 +117,7 @@ export const agentReducer = (
           status: "failed",
           question: event.question,
           code: event.code,
-          jobPosting: event.jobPosting,
+          job: event.job,
         },
       };
     case "cancelled":

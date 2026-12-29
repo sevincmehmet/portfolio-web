@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { WorkingDots } from "./WorkingDots";
 
 /** Bundan sonra beklemenin uzadığını söylemek susmaktan iyi */
 const SLOW_AFTER_MS = 6_000;
@@ -31,15 +32,7 @@ export const ThinkingView = ({ sentJob }: ThinkingViewProps) => {
         </p>
       )}
       <p className="flex items-center gap-3 min-h-11 text-[0.95rem] leading-snug text-white">
-        <span aria-hidden className="flex shrink-0 gap-1.5">
-          {["0s", "0.15s", "0.3s"].map((delay) => (
-            <span
-              key={delay}
-              className="size-2.5 rounded-full bg-amber-500 animate-bounce"
-              style={{ animationDelay: delay }}
-            />
-          ))}
-        </span>
+        <WorkingDots />
         {slow ? stillWorking : working}
       </p>
     </div>

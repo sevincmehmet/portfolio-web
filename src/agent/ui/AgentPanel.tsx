@@ -7,6 +7,7 @@ import {
   type ComponentType,
 } from "react";
 import { useView } from "../../context/useView";
+import type { JobPosting } from "../agentState";
 import { JOB_BUTTON, JOB_QUESTION, presets } from "../presets";
 import type { LinkedSeconds } from "../tourLink";
 import { useAgent } from "../useAgent";
@@ -61,8 +62,8 @@ export const AgentPanel = ({
     goTo,
   } = useAgent({ value: ownKey, onRejected: () => onOwnKeyChange(null) });
   const [enteringKey, setEnteringKey] = useState(false);
-  /** Açıksa formun ilk metni, kapalıysa null */
-  const [jobDraft, setJobDraft] = useState<string | null>(null);
+  /** Açıksa formun ilk içeriği, kapalıysa null */
+  const [jobDraft, setJobDraft] = useState<JobPosting | null>(null);
   const panel = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const theme = agentTheme[viewMode];
@@ -89,7 +90,7 @@ export const AgentPanel = ({
 
   const stopWaiting = () => {
     // Vazgeçen ziyaretçi ilanını yeniden aramasın
-    if (exchange?.status === "thinking") setJobDraft(exchange.jobPosting);
+    if (exchange?.status === "thinking") setJobDraft(exchange.job);
     cancel();
   };
 
@@ -109,7 +110,10 @@ export const AgentPanel = ({
 
   const openJobForm = () =>
     setJobDraft(
-      (exchange?.status === "failed" ? exchange.jobPosting : null) ?? "",
+      (exchange?.status === "failed" ? exchange.job : null) ?? {
+        text: "",
+        fileName: null,
+      },
     );
 
   // Turlar, sonra ilan, en sonda iletişim
@@ -169,10 +173,10 @@ export const AgentPanel = ({
       ) : jobDraft !== null ? (
         <JobForm
           view={viewMode}
-          initialText={jobDraft}
-          onCompare={(jobPosting) => {
+          initial={jobDraft}
+          onCompare={(job) => {
             setJobDraft(null);
-            compareJob(jobPosting);
+            compareJob(job);
           }}
           onCancel={() => setJobDraft(null)}
         />
@@ -236,7 +240,7 @@ export const AgentPanel = ({
             busy={thinking}
             inputRef={input}
             onAsk={ask}
-            onLongPaste={setJobDraft}
+            onLongPaste={(text) => setJobDraft({ text, fileName: null })}
             onCancel={stopWaiting}
           />
           <div className="text-[0.7rem] leading-snug text-white/55">

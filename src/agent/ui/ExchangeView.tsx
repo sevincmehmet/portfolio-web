@@ -1,6 +1,6 @@
 import type { ViewMode } from "../../context/viewContextBase";
 import { profiles } from "../../data/profiles";
-import type { Exchange } from "../agentState";
+import type { Exchange, JobPosting } from "../agentState";
 import type { OwnKeyFailureCode } from "../protocol";
 import type { SourceId } from "../sources";
 import { agentTheme } from "./agentTheme";
@@ -56,6 +56,11 @@ const ContactLinks = ({ view }: { view: ViewMode }) => (
   </div>
 );
 
+const sentText = ({ text, fileName }: JobPosting) =>
+  fileName
+    ? `${fileName} metni gönderildi`
+    : `İlan gönderildi (${text.length.toLocaleString("tr")} karakter)`;
+
 interface ExchangeViewProps {
   exchange: Exchange;
   view: ViewMode;
@@ -76,10 +81,7 @@ export const ExchangeView = ({
   if (exchange.status === "thinking")
     return (
       <ThinkingView
-        sentJob={
-          exchange.jobPosting &&
-          `İlan gönderildi (${exchange.jobPosting.length.toLocaleString("tr")} karakter)`
-        }
+        sentJob={exchange.job && sentText(exchange.job)}
       />
     );
 
@@ -102,7 +104,7 @@ export const ExchangeView = ({
       </div>
     );
 
-  const { answer, sources, job, outcome, undone } = exchange;
+  const { answer, sources, report, outcome, undone } = exchange;
   const stepText = undone
     ? "Eski yerinize döndünüz"
     : outcome.tour.length > 0
@@ -126,8 +128,8 @@ export const ExchangeView = ({
           ))}
         </p>
       )}
-      {job && (
-        <JobReportView report={job} view={view} onOpenSource={onOpenSource} />
+      {report && (
+        <JobReportView report={report} view={view} onOpenSource={onOpenSource} />
       )}
       {outcome.showsContact && <ContactLinks view={view} />}
       {outcome.done.length > 0 && (

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 import { matchPath } from "react-router-dom";
 import { useView } from "../context/useView.ts";
 import { askAgent } from "./agentClient.ts";
-import { agentReducer, initialState } from "./agentState.ts";
+import { agentReducer, initialState, type JobPosting } from "./agentState.ts";
 import { JOB_QUESTION, presetTyped, type Preset } from "./presets.ts";
 import { failure, type AgentRequest } from "./protocol.ts";
 import { useSiteActions } from "./useSiteActions.ts";
@@ -49,20 +49,20 @@ export const useAgent = (ownKey: OwnKey) => {
 
   const send = async (
     question: string,
-    jobPosting: string | null,
+    job: JobPosting | null,
     key = ownKey.value,
   ) => {
     pending.current?.abort();
     const { signal } = (pending.current = new AbortController());
-    dispatch({ type: "asked", question, jobPosting });
+    dispatch({ type: "asked", question, job });
 
     const reply = await deliver(
       {
         question,
-        history: jobPosting ? [] : history,
+        history: job ? [] : history,
         view: viewMode,
         openProject: openProject(),
-        jobPosting,
+        jobPosting: job?.text ?? null,
       },
       key,
       signal,
@@ -70,12 +70,12 @@ export const useAgent = (ownKey: OwnKey) => {
     if (signal.aborted) return;
     if (!reply.ok) {
       if (reply.code === "bad_key") ownKey.onRejected();
-      dispatch({ type: "failed", question, code: reply.code, jobPosting });
+      dispatch({ type: "failed", question, code: reply.code, job });
       return;
     }
     const outcome = perform(reply.actions);
-    const { answer, sources, job } = reply;
-    dispatch({ type: "answered", question, answer, sources, job, outcome });
+    const { answer, sources, job: report } = reply;
+    dispatch({ type: "answered", question, answer, sources, report, outcome });
   };
 
   const ask = (question: string) => {
@@ -84,11 +84,11 @@ export const useAgent = (ownKey: OwnKey) => {
     else void send(question, null);
   };
 
-  const compareJob = (jobPosting: string) => void send(JOB_QUESTION, jobPosting);
+  const compareJob = (job: JobPosting) => void send(JOB_QUESTION, job);
 
   const retryWithKey = (key: string) => {
     if (exchange?.status === "failed")
-      void send(exchange.question, exchange.jobPosting, key);
+      void send(exchange.question, exchange.job, key);
   };
 
   const cancel = useCallback(() => {

@@ -88,6 +88,8 @@ export default defineConfig(({ mode }) => {
       secretScan(env.ASISTAN_GEMINI_KEY),
       agentFor(mode, env),
     ],
+    // Yoksa geliştirme sunucusu ilk PDF'te kütüphaneyi hazırlayıp sayfayı yeniler
+    optimizeDeps: { include: ["pdfjs-dist/legacy/build/pdf.mjs"] },
     build: {
       rolldownOptions: {
         output: {
