@@ -27,6 +27,11 @@ const looksEnglish = (question: string) =>
 const shownText = (question: string) =>
   looksEnglish(question) ? "Here it is." : "Buyurun, sayfada gösterdim.";
 
+// Model bazen "iletişim bilgileri burada" yazıp aracı çağırmayı unutur;
+// ziyaretçi olmayan bir düğmeyi aramasın
+const mentionsContact = (answer: string) =>
+  /iletişim bilgi|e-posta|\bCV\b|contact (info|details)/i.test(answer);
+
 interface Review {
   accepted: boolean;
   text: string;
@@ -110,6 +115,12 @@ export const runAgent = async (
   }
 
   answer = plain(answer);
+  if (
+    mentionsContact(answer) &&
+    actions.length < MAX_ACTIONS &&
+    !actions.some(({ tool }) => tool === "show_contact")
+  )
+    actions.push({ tool: "show_contact", args: {} });
   if (!answer && actions.length === 0) throw new Error("Model cevap vermedi");
   return { ok: true, answer: answer || shownText(request.question), actions };
 };

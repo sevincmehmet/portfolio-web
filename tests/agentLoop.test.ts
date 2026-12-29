@@ -191,3 +191,15 @@ test("boş cevap hatadır; uzun cevap kısaltılır, işaretleme temizlenir", as
   assert.equal(long.answer.length, 700);
   assert.ok(long.answer.startsWith("Merhaba"));
 });
+
+test("iletişimden söz eden cevap iletişim bağlantılarını da gösterir", async () => {
+  const contact = [{ tool: "show_contact", args: {} }];
+  for (const toolCalls of [[], [call("show_contact", {})]]) {
+    const { startSession } = scripted([
+      { text: "Ona sorun, iletişim bilgileri burada.", toolCalls },
+    ]);
+    const reply = await run(startSession);
+    assert.ok(reply.ok);
+    assert.deepEqual(reply.actions, contact);
+  }
+});
