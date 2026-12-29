@@ -226,3 +226,17 @@ test("kaynak notu metinden ayrılır, yalnız sitedeki kimlikler kalır", async 
     [],
   ]);
 });
+
+test("hız sözü cevaptan düşer, cümle bozulmaz", async () => {
+  const shown = async (text: string) => {
+    const reply = await run(scripted([{ text, toolCalls: [] }]).startSession);
+    return reply.ok && reply.answer;
+  };
+  assert.equal(
+    await shown("He uses Docker, and he learns fast: he is working through Python."),
+    "He uses Docker, and he keeps learning: he is working through Python.",
+  );
+  assert.equal(await shown("He picks up new tools quickly."), "He picks up new tools.");
+  assert.equal(await shown("Ama çabuk öğrenir."), "Ama öğrenir.");
+  assert.equal(await shown("He built a fast site."), "He built a fast site.");
+});

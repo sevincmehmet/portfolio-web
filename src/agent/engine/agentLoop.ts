@@ -88,9 +88,22 @@ const replyIn = ({ args }: ToolCall): string => {
   return typeof reply === "string" ? reply.trim() : "";
 };
 
+// Hız sözü kanıtsız bir garantidir; küçük model yasağa rağmen söylüyor.
+// Yalnız hız kısmı düşer, cümle ayakta kalır.
+const SPEED_CLAIMS: [RegExp, string][] = [
+  [/\blearns(?: (?:very|really|pretty|quite))? (?:fast|quickly)\b/gi, "keeps learning"],
+  [/\b(learn|adapts?|ships?|works?)(?: (?:very|really|pretty|quite))? (?:fast|quickly)\b/gi, "$1"],
+  [/\b(picks? up(?: [\w-]+){0,4}?)(?: (?:very|really|pretty|quite))? (?:fast|quickly)\b/gi, "$1"],
+  [/\ba (?:fast|quick) learner\b/gi, "a learner"],
+  [/(?<!\p{L})(?:çabuk|hızlı|hızlıca|çabucak) (öğren|adapte ol|uyum sağla)/giu, "$1"],
+];
+
 // Model bazen kuralı unutup Markdown yazar; ekranda ham işaret kalmasın
 const plain = (text: string) => {
-  const clean = text.replace(/\*\*|__|`|^#+\s*/gm, "").trim();
+  const clean = SPEED_CLAIMS.reduce(
+    (result, [claim, rest]) => result.replace(claim, rest),
+    text.replace(/\*\*|__|`|^#+\s*/gm, ""),
+  ).trim();
   return clean.length > MAX_ANSWER_LENGTH
     ? `${clean.slice(0, MAX_ANSWER_LENGTH - 1).trimEnd()}…`
     : clean;
