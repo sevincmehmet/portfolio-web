@@ -10,7 +10,7 @@ import { ThinkingView } from "./ThinkingView";
 
 const failureText: Record<OwnKeyFailureCode, string> = {
   disabled:
-    "Serbest sorular şu an kapalı ama turlar çalışıyor. Gerisi için e-posta en hızlısı.",
+    "Soru sormak ya da ilan karşılaştırmak için kendi Gemini anahtarınızı girmeniz gerekiyor. Turlar anahtarsız da açık.",
   quota:
     "Bugünlük soru hakkı doldu, yarın yine beklerim :) Turlar açık, Mehmet Ali'ye de doğrudan yazabilirsiniz.",
   busy: "Şu an çok soran var, sıra size gelmedi :) Bir dakikaya yeniden deneyin. Beklemek istemezseniz turlar hazır, e-posta da burada.",
@@ -37,8 +37,12 @@ const contactLinks = [
   { label: "LinkedIn", href: mas.linkedin },
 ];
 
-// Sorun ziyaretçinin yazdığında; ona iletişim önermek konuyu dağıtır
-const fixableByVisitor = new Set<OwnKeyFailureCode>(["invalid", "bad_key"]);
+// Çözüm ziyaretçinin elinde; ona iletişim önermek konuyu dağıtır
+const fixableByVisitor = new Set<OwnKeyFailureCode>([
+  "disabled",
+  "invalid",
+  "bad_key",
+]);
 
 const ContactLinks = ({ view }: { view: ViewMode }) => (
   <div className="flex flex-wrap gap-2">

@@ -49,7 +49,7 @@ sayfa ← doğrulanmış eylem + düz metin cevap ─────────┘
 
 | Ortam değişkeni | |
 | --- | --- |
-| `ASISTAN_GEMINI_KEY` | Yoksa serbest soru kapalıdır, site aynen çalışır |
+| `ASISTAN_GEMINI_KEY` | Canlıda bilerek boş: yalnız kendi anahtarını giren ziyaretçi soru sorar, turlar herkese açık |
 | `ASISTAN_MODEL` | Varsayılan `gemini-3.5-flash-lite` |
 | `ASISTAN_GUNLUK_SINIR` | Varsayılan `100` |
 
